@@ -79,8 +79,10 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
 - The **old static site** (from GitHub Pages) lives in `https/html/` (index.html, team*.html, etc.). Don't touch it.
 - New app: `https://ancc.iitd.ac.in/new/` → `https/html/new/` (React build + `.htaccess` + `api.php`).
   Code goes in `https/app/backend/`, config in `https/app/config.php` (written by `deploy.sh setup` from the README; mode 640).
-  ENV=staging with dev login on. **No preview password**: the user had the feature removed entirely (25 Nov), since there's
-  no real data yet. Anyone on the IITD network can use dev login as any user, so keep only test data until IITD OAuth is live.
+  **IITD login live since 29 Nov 2026** (`AUTH_MODE=iitd`, client ID/secret only in the server's config.php; `ancclub` is
+  super admin). `ENV` stays `staging` while the app is at `/new/`; it becomes `production` only when the app moves to the
+  domain root. No preview password (feature removed 25 Nov). The DB now holds real accounts: never switch back to dev mode.
+  ENV values: development (laptops), staging (/new/), production (root; refuses dev login), test (PHPUnit only).
 - **Deploys run on the server itself.** CI (`.github/workflows/ci.yml`, job `deploy-branch`) builds every push to `main`
   into the **`deploy` branch** (repo + `frontend/dist/` built for `/new/`), because the server's Node 18 can't build
   Tailwind 4. Each editor clones that branch to `https/app/src-<kerberos>` with a read-only fine-grained token (stored in
@@ -91,7 +93,7 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
   If an editor's `check` ever says html isn't writable, the owner runs `chgrp ancc .../html && chmod 2775 .../html`.
 - **Verified on the real box (24 Nov):** PHP 8.4.27 under Apache, `.htaccess` RewriteRule (and Basic Auth) work,
   MySQL socket at `/var/run/mysqld/mysqld.sock`, PHP CLI 8.5.12.
-- **Live since 24 Nov 2026:** `https://ancc.iitd.ac.in/new/` (open, no password; see above).
+- **Live since 24 Nov 2026:** `https://ancc.iitd.ac.in/new/` (IITD login since 29 Nov; see above).
   Deployed from `/var/www/ancc/https/app/src-me1230384`. To update: push to `main`, wait for CI, then `deploy/iitd/deploy.sh update` there.
 - If the earlier Python version was ever deployed there, `deploy.sh reset-db` clears the old tables (preview data only).
 - **IITD OAuth** (documented at https://oauth2.iitd.ac.in/client_config.php): email **webgroup@cc.iitd.ac.in** (Mr. Gopal Krishan /
@@ -102,8 +104,8 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
   `client_id` + `client_secret`. Flow: `authorize.php` → callback `?code` → `token.php` (POST client_id,
   client_secret, grant_type, code) → `resource.php` (POST access_token) → `user_id` (= kerberos), `mail`, `name`,
   `uniqueiitdid`, `category`, `department`. `IitdOAuth.php` follows this; `redirect_uri` is not sent unless configured.
-  **Open question:** one docs page says `oauth2.iitd.ac.in`, another `oauth.iitd.ac.in`; the code defaults to `oauth2`. Asked in the
-  request email; if it's `oauth`, set the three `IITD_OAUTH_*_URL` values in the server's config.php (no code change).
+  One IITD docs page says `oauth2.iitd.ac.in`, another `oauth.iitd.ac.in`; the code defaults to `oauth2`, and the server's
+  config.php can override the three `IITD_OAUTH_*_URL` values. Login works as configured on 29 Nov.
 - **One database for now (29 Nov):** CSC gave one DB (`ancc`; our user only has rights on it), and the user chose not to ask
   for a second one. Switching the server between dev and IITD login means `deploy.sh reset-db`, which always takes a backup
   first. `deploy.sh backup | backups | restore <file>` keep gzipped dumps in `https/app/backups/` (mode 700), named
@@ -155,7 +157,7 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
   onboarding, dashboard shell, admin users list/detail with roles and deactivate, audit log). 26 PHPUnit tests. Deploy kit tested on
   a local replica of the server (Apache mod_php, .htaccess, MySQL 8).
 - **Pushed to GitHub and deployed** to `https://ancc.iitd.ac.in/new/` on 24 Nov 2026.
-  **Waiting on:** IITD's reply to the OAuth request (sent 25 Nov) with client_id/secret and oauth vs oauth2.
+  **IITD login live 29 Nov** (issue #1 closed). Next for go-live: features, then move to the root with ENV=production (#2, #10).
 - **Roadmap = GitHub issue #15** (checklist of issues #1–#14): IITD OAuth, go public, scope cleanup, event highlights,
   prizes and reimbursements, ICPC, About + sponsor, alumni outreach, polish, launch at root, branch protection, DB backups,
   editor deploy access, the old GitHub Pages site. Check the issues for current status.
