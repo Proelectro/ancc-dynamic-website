@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] My changes stay inside my feature folder(s) (`frontend/src/features/<name>/`, `backend/src/Features/<Name>/`), or I explain below why a shared file had to change
-- [ ] New migrations use a timestamp name (`backend/migrations/YYYYMMDD_HHMM_<feature>_<what>.sql`) and I didn't edit an old one
+- [ ] Database changes follow CONTRIBUTING.md (a new timestamped migration; no merged one edited)
 - [ ] No passwords, tokens or personal data in the code (the repo is public)
 - [ ] I merged the latest `main` into my branch and it still works locally
 - [ ] `npm run format` and `npm run lint` pass in `frontend/`

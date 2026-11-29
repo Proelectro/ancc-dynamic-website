@@ -1,7 +1,10 @@
 # Deploying to ancc.iitd.ac.in (IITD CSC server)
 
-The CSC server is shared Apache hosting with PHP and MySQL 8: no sudo, no home folders, no long-running
-processes, and reachable only from the IITD network or VPN. The app is laid out like this:
+The CSC server (`ancc.iitd.ac.in`) is shared hosting, reachable only from the IITD network or VPN: Apache
+with PHP 8.4 (the command-line PHP is 8.5), MySQL 8.0 on `/var/run/mysqld/mysqld.sock`, Node 18, git and
+rsync. There's no sudo, no home folders (so no SSH keys) and no long-running processes. Editors log in with
+their Kerberos password and are in the Unix group `ancc`. CSC's `/var/www/ancc/README` holds the MySQL
+credentials: never copy it anywhere. The app is laid out like this:
 
 | URL | Served from | What it is |
 |---|---|---|
