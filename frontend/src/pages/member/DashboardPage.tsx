@@ -2,18 +2,18 @@ import { AlertTriangle, Pencil, User as UserIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import type { User } from "@/api/client";
+import type { User } from "@/api/types";
 import { Badge, Card, CardHeader, Skeleton, buttonStyles } from "@/components/ui";
 import { dashboardCards } from "@/features/registry";
-import { useDashboard } from "@/hooks/queries";
+import { useMe } from "@/hooks/queries";
 import { PageHeader } from "@/layouts/Layouts";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { initials } from "@/lib/utils";
 
 export function DashboardPage() {
-  const { data, isLoading } = useDashboard();
+  const { data: p, isLoading } = useMe();
 
-  if (isLoading || !data) {
+  if (isLoading || !p) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
@@ -26,15 +26,14 @@ export function DashboardPage() {
     );
   }
 
-  const p = data.profile;
   return (
     <div>
       <PageHeader title={`Hi, ${p.name.split(" ")[0]}`} subtitle="Everything about you and ANCC in one place." />
 
-      {data.profile_missing.length > 0 && (
+      {p.profile_missing.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-warn">
           <span className="flex items-center gap-2">
-            <AlertTriangle size={16} /> Add your {data.profile_missing.join(" and ")} so coordinators can reach you.
+            <AlertTriangle size={16} /> Add your {p.profile_missing.join(" and ")} so coordinators can reach you.
           </span>
           <Link to="/profile" className="font-medium underline underline-offset-2">
             Complete profile

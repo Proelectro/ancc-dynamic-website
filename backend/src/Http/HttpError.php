@@ -18,12 +18,16 @@ final class HttpError extends RuntimeException
         parent::__construct(is_string($detail) ? $detail : 'Validation error');
     }
 
-    /** @param array<string, string> $errors field => message */
-    public static function validation(array $errors): self
+    /**
+     * 422 with one item per field.
+     * @param array<string, string> $errors field => message
+     * @param 'body'|'query' $in where the fields came from
+     */
+    public static function validation(array $errors, string $in = 'body'): self
     {
         $items = [];
         foreach ($errors as $field => $msg) {
-            $items[] = ['loc' => ['body', $field], 'msg' => $msg];
+            $items[] = ['loc' => [$in, $field], 'msg' => $msg];
         }
         return new self(422, $items);
     }

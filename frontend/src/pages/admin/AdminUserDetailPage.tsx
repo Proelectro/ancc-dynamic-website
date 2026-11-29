@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { errorMessage } from "@/api/client";
 import { Badge, Button, Card, CardHeader, Spinner } from "@/components/ui";
-import { useAdminUpdateUser, useAdminUser, useMe, useSetRoles } from "@/hooks/queries";
+import { useSetActive, useAdminUser, useMe, useSetRoles } from "@/hooks/queries";
 import { PageHeader } from "@/layouts/Layouts";
 import { GRANTABLE_ROLES, ROLE_HELP, ROLE_LABELS, hasRole } from "@/lib/roles";
 import { cn, formatIST } from "@/lib/utils";
@@ -16,7 +16,7 @@ export function AdminUserDetailPage() {
   const { data: me } = useMe();
   const { data: user, isLoading } = useAdminUser(id);
   const setRoles = useSetRoles(id);
-  const updateUser = useAdminUpdateUser(id);
+  const updateUser = useSetActive(id);
   const [roles, setLocalRoles] = useState<string[]>([]);
   const canManage = hasRole(me?.roles, "super_admin");
 
@@ -136,13 +136,10 @@ export function AdminUserDetailPage() {
                 disabled={updateUser.isPending}
                 onClick={() => {
                   if (user.is_active && !confirm(`Deactivate ${user.name}?`)) return;
-                  updateUser.mutate(
-                    { is_active: !user.is_active },
-                    {
-                      onSuccess: (u) => toast.success(u.is_active ? "User reactivated" : "User deactivated"),
-                      onError: (e) => toast.error(errorMessage(e)),
-                    },
-                  );
+                  updateUser.mutate(!user.is_active, {
+                    onSuccess: (u) => toast.success(u.is_active ? "User reactivated" : "User deactivated"),
+                    onError: (e) => toast.error(errorMessage(e)),
+                  });
                 }}
               >
                 {user.is_active ? "Deactivate" : "Reactivate"}

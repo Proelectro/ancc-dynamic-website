@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Ancc\Controllers;
 
 use Ancc\App;
-use Ancc\Http\HttpError;
 use Ancc\Http\Request;
 use Ancc\Http\Response;
 use Ancc\Support\Validate;
@@ -26,11 +25,7 @@ final class UserController
     public function updateMe(Request $request): Response
     {
         $user = $this->app->requireUser($request);
-        [$clean, $errors] = Validate::profile($request->json());
-        if ($errors) {
-            throw HttpError::validation($errors);
-        }
-        $this->app->users->update($user['id'], $clean);
+        $this->app->users->update($user['id'], Validate::profile($request->json()));
         return Response::json(Users::out($this->app->users->find($user['id'])));
     }
 }

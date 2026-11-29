@@ -18,21 +18,18 @@ final class Router
 
     public function dispatch(Request $request): Response
     {
-        $allowed = [];
+        $pathMatched = false;
         foreach ($this->routes as $route) {
             if (!preg_match($route['regex'], $request->path, $m)) {
                 continue;
             }
             if ($route['method'] !== $request->method) {
-                $allowed[] = $route['method'];
+                $pathMatched = true;
                 continue;
             }
             $request->params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
             return ($route['handler'])($request);
         }
-        if ($allowed) {
-            throw new HttpError(405, 'Method Not Allowed');
-        }
-        throw new HttpError(404, 'Not Found');
+        throw $pathMatched ? new HttpError(405, 'Method Not Allowed') : new HttpError(404, 'Not Found');
     }
 }

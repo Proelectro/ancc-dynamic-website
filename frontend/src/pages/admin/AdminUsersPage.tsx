@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { Badge, Button, Card, Input, Select, Skeleton } from "@/components/ui";
-import { useAdminUsers, useAuthConfig } from "@/hooks/queries";
+import { useAdminUsers, useSiteConfig } from "@/hooks/queries";
 import { PageHeader } from "@/layouts/Layouts";
 import { GRANTABLE_ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
 
@@ -33,7 +33,7 @@ export function AdminUsersPage() {
     setParams(next, { replace: true });
   }
 
-  const { data: config } = useAuthConfig();
+  const { data: config } = useSiteConfig();
   const { data, isLoading, isFetching } = useAdminUsers({ q, hostel, role, page });
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
 

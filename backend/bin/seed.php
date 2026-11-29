@@ -1,40 +1,32 @@
 <?php
 
-// Sample users for local development:  php bin/seed.php
+// Sample data for local development:  php bin/seed.php
+// Creates Ancc\Support\DevUsers, then runs each feature's src/Features/<Name>/seed.php.
 
 declare(strict_types=1);
+
+use Ancc\Auth\Identity;
+use Ancc\Support\DevUsers;
 
 require __DIR__ . '/_boot.php';
 
 $db = Ancc\Db::connect(Ancc\Config::load());
 $users = new Ancc\Users($db);
-$sample = [
-    ['cs1240001', 'Aarav Sharma', 'Girnar', [], '+91 98100 00001'],
-    ['ee1250002', 'Diya Patel', 'Himadri', [], '+91 98100 00002'],
-    ['me1260003', 'Kabir Singh', null, [], null],
-    ['cs5230004', 'Ishita Rao', 'Kailash', ['coordinator'], '+91 98100 00004'],
-    ['mt1240005', 'Rohan Mehta', 'Satpura', ['icpc_admin'], '+91 98100 00005'],
-    ['ch1230006', 'Ananya Gupta', 'Nilgiri', ['finance'], '+91 98100 00006'],
-    ['cs1230007', 'Vihaan Verma', 'Shivalik', ['super_admin'], '+91 98100 00007'],
-];
-foreach ($sample as [$kid, $name, $hostel, $roles, $phone]) {
-    $u = $users->upsertFromIdentity(new Ancc\Auth\Identity($kid, $name, "$kid@iitd.ac.in"));
-    $users->update($u['id'], [
-        'hostel' => $hostel,
-        'phone' => $phone,
-        'codeforces' => strtolower(explode(' ', $name)[0]) . '_cf',
+foreach (DevUsers::ALL as $u) {
+    $kid = $u['kerberos_id'];
+    $row = $users->upsertFromIdentity(new Identity($kid, $u['name'], "$kid@iitd.ac.in"));
+    $users->update($row['id'], [
+        'hostel' => $u['hostel'],
+        'phone' => $u['phone'],
+        'codeforces' => strtolower(explode(' ', $u['name'])[0]) . '_cf',
     ]);
-    $users->addRoles($u['id'], $roles);
+    $users->addRoles($row['id'], $u['roles']);
 }
-echo 'Seeded ', count($sample), " users.\n";
+echo 'Seeded ', count(DevUsers::ALL), " users.\n";
 
-// Each feature's sample data: src/Features/*/seed.php (folders starting with "_" are skipped).
-$seeds = glob(dirname(__DIR__) . '/src/Features/*/seed.php') ?: [];
-sort($seeds);
-foreach ($seeds as $seed) {
-    if (str_starts_with(basename(dirname($seed)), '_')) {
-        continue;
+foreach (Ancc\App::featureDirs() as $name => $dir) {
+    if (is_file("$dir/seed.php")) {
+        require "$dir/seed.php";
+        echo "Seeded $name.\n";
     }
-    require $seed;
-    echo 'Seeded ', basename(dirname($seed)), ".\n";
 }

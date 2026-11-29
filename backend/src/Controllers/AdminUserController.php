@@ -67,10 +67,7 @@ final class AdminUserController
     public function setRoles(Request $request): Response
     {
         $actor = $this->app->requireRoles($request, [Roles::SUPER_ADMIN]);
-        [$roles, $error] = Validate::roles($request->json()['roles'] ?? []);
-        if ($error !== null) {
-            throw HttpError::validation(['roles' => $error]);
-        }
+        $roles = Validate::roles($request->json()['roles'] ?? []);
         $user = $this->find($request->params['id']);
         if ($user['id'] === $actor['id'] && !in_array(Roles::SUPER_ADMIN, $roles, true)) {
             throw new HttpError(400, "You can't remove your own super_admin role");
@@ -92,7 +89,7 @@ final class AdminUserController
     private static function intParam(string $value, string $name, int $min, int $max): int
     {
         if (!preg_match('/^\d+$/', $value) || (int) $value < $min || (int) $value > $max) {
-            throw new HttpError(422, [['loc' => ['query', $name], 'msg' => "$name must be between $min and $max"]]);
+            throw HttpError::validation([$name => "$name must be between $min and $max"], 'query');
         }
         return (int) $value;
     }

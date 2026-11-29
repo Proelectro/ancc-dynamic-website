@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { errorMessage } from "@/api/client";
 import { Button, Card, Field, Input, Select, Spinner } from "@/components/ui";
-import { useAuthConfig, useMe, useUpdateProfile } from "@/hooks/queries";
+import { useSiteConfig, useMe, useUpdateProfile } from "@/hooks/queries";
 import { PageHeader } from "@/layouts/Layouts";
 
 const handle = z
@@ -27,7 +27,7 @@ type FormValues = z.infer<typeof schema>;
 
 export function ProfilePage() {
   const { data: me } = useMe();
-  const { data: config } = useAuthConfig();
+  const { data: config } = useSiteConfig();
   const update = useUpdateProfile();
   const [params] = useSearchParams();
   const onboarding = params.get("onboarding") === "1";

@@ -12,9 +12,6 @@
     "require-dev": {
         "phpunit/phpunit": "^11.5"
     },
-    "autoload-dev": {
-        "psr-4": { "Ancc\\Tests\\": "tests/" }
-    },
     "scripts": {
         "test": "phpunit",
         "lint": "find src bin public tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"

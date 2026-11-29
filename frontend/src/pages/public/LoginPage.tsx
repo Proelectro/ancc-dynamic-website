@@ -5,20 +5,12 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { BASE, errorMessage } from "@/api/client";
+import type { SiteConfig } from "@/api/types";
 import { authApi } from "@/api/endpoints";
 import { Badge, Button, Card, Field, Input, Spinner, buttonStyles } from "@/components/ui";
-import { queryKeys, useAuthConfig, useMe } from "@/hooks/queries";
-import { GRANTABLE_ROLES, ROLE_LABELS } from "@/lib/roles";
+import { queryKeys, useSiteConfig, useMe } from "@/hooks/queries";
+import { GRANTABLE_ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
-
-const QUICK = [
-  { label: "Member", kerberos: "cs1240001", roles: [] as string[] },
-  { label: "New student", kerberos: "me1260003", roles: [] },
-  { label: "Coordinator", kerberos: "cs5230004", roles: ["coordinator"] },
-  { label: "ICPC admin", kerberos: "mt1240005", roles: ["icpc_admin"] },
-  { label: "Finance", kerberos: "ch1230006", roles: ["finance"] },
-  { label: "Super admin", kerberos: "cs1230007", roles: ["super_admin"] },
-];
 
 const ERRORS: Record<string, string> = {
   iitd: "IITD login didn't complete. Please try again.",
@@ -26,7 +18,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export function LoginPage() {
-  const { data: config, isLoading } = useAuthConfig();
+  const { data: config, isLoading } = useSiteConfig();
   const { data: me } = useMe();
   const [params] = useSearchParams();
   const next = params.get("next") || "/dashboard";
@@ -43,18 +35,18 @@ export function LoginPage() {
         <p className="mt-4 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{ERRORS[error]}</p>
       )}
 
-      {config.mode === "iitd" ? (
+      {config.auth_mode === "iitd" ? (
         <a href={`${BASE}api/v1/auth/login`} className={buttonStyles({ size: "lg", className: "mt-6 w-full" })}>
           <KeyRound size={16} /> Login with IITD
         </a>
       ) : (
-        <DevLogin next={next} />
+        <DevLogin next={next} users={config.dev_users} />
       )}
     </div>
   );
 }
 
-function DevLogin({ next }: { next: string }) {
+function DevLogin({ next, users }: { next: string; users: SiteConfig["dev_users"] }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [kerberos, setKerberos] = useState("");
@@ -68,7 +60,7 @@ function DevLogin({ next }: { next: string }) {
       const user = await authApi.devLogin({ kerberos_id, roles: r, name: n || undefined });
       qc.setQueryData(queryKeys.me, user);
       toast.success(`Logged in as ${user.name}`);
-      navigate(user.profile_complete ? next : "/profile?onboarding=1", { replace: true });
+      navigate(user.profile_missing.length ? "/profile?onboarding=1" : next, { replace: true });
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -85,9 +77,15 @@ function DevLogin({ next }: { next: string }) {
 
       <p className="mb-2 text-xs font-medium text-muted">Quick login (seeded users)</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {QUICK.map((q) => (
-          <Button key={q.label} variant="secondary" size="sm" disabled={busy} onClick={() => go(q.kerberos, q.roles)}>
-            {q.label}
+        {users.map((u) => (
+          <Button
+            key={u.kerberos_id}
+            variant="secondary"
+            size="sm"
+            disabled={busy}
+            onClick={() => go(u.kerberos_id, u.roles)}
+          >
+            {ROLE_LABELS[(u.roles[0] ?? "member") as Role]}
           </Button>
         ))}
       </div>
