@@ -117,6 +117,24 @@ repo root on `main`: `deploy/iitd/deploy.sh check`, `setup`, and `deploy/iitd/de
 | "Server misconfigured" | `config.php` is missing or invalid. Run `setup`, or check the error log |
 | `rsync: Permission denied` on some file | Another editor's file without group write. They should run `deploy/iitd/deploy.sh` once (it fixes permissions on their own files) |
 
+## Separate database for dev mode
+
+So that test users made with dev login never end up in the real database, dev mode can use its own
+database on the same site. With CSC's second database (for example `ancc_dev`), add to
+`/var/www/ancc/https/app/config.php`:
+
+```php
+'DEV_DB_NAME' => 'ancc_dev',
+// only if CSC gave it a different user:
+// 'DEV_DB_USER' => '...',
+// 'DEV_DB_PASSWORD' => '...',
+```
+
+Then `deploy/iitd/deploy.sh` creates its tables. From then on the mode decides the database:
+`'AUTH_MODE' => 'dev'` uses `ancc_dev`, `'AUTH_MODE' => 'iitd'` uses the main one. Switching modes is a
+one-line change in `config.php` followed by a deploy (which applies any new migrations to that database).
+The health check in the deploy output shows `"database":"dev"` or `"database":"main"`.
+
 ## Going public (later)
 
 When the IITD OAuth administrators (webgroup@cc.iitd.ac.in, see https://oauth2.iitd.ac.in/client_config.php) have

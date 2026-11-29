@@ -28,6 +28,7 @@ final class HealthController
             'db' => $db,
             'env' => $this->app->config->str('ENV'),
             'auth_mode' => $this->app->config->str('AUTH_MODE'),
+            'database' => $this->app->config->usesDevDatabase() ? 'dev' : 'main',
             'php' => PHP_VERSION,
         ]);
     }

@@ -27,6 +27,12 @@ final class Config
         'DB_NAME' => 'ancc',
         'DB_USER' => 'ancc',
         'DB_PASSWORD' => 'ancc',
+        // Optional separate database for dev mode (AUTH_MODE=dev), so test users made with dev login never
+        // mix with real IITD accounts. Empty = dev mode uses DB_NAME too (fine on your own machine).
+        // DEV_DB_USER / DEV_DB_PASSWORD default to DB_USER / DB_PASSWORD.
+        'DEV_DB_NAME' => '',
+        'DEV_DB_USER' => '',
+        'DEV_DB_PASSWORD' => '',
 
         // URL prefix when the app isn't at the domain root, e.g. "/new" for ancc.iitd.ac.in/new/
         'BASE_PATH' => '',
@@ -82,6 +88,17 @@ final class Config
         }
         $values['BASE_PATH'] = rtrim((string) $values['BASE_PATH'], '/');
 
+        // In dev mode, switch to the dev database if one is configured. The main DB_* values are kept
+        // as MAIN_DB_NAME so validate() can check the two never point at the same database.
+        $values['MAIN_DB_NAME'] = (string) $values['DB_NAME'];
+        if ($values['AUTH_MODE'] === 'dev' && (string) $values['DEV_DB_NAME'] !== '') {
+            $values['DB_NAME'] = (string) $values['DEV_DB_NAME'];
+            if ((string) $values['DEV_DB_USER'] !== '') {
+                $values['DB_USER'] = (string) $values['DEV_DB_USER'];
+                $values['DB_PASSWORD'] = (string) $values['DEV_DB_PASSWORD'];
+            }
+        }
+
         $config = new self($values);
         $config->validate();
         return $config;
@@ -102,6 +119,9 @@ final class Config
         if (in_array($env, ['staging', 'production'], true) && $this->str('JWT_SECRET') === self::DEFAULT_SECRET) {
             throw new RuntimeException("Refusing to start: set JWT_SECRET for ENV=$env");
         }
+        if ($this->str('DEV_DB_NAME') !== '' && $this->str('DEV_DB_NAME') === $this->str('MAIN_DB_NAME')) {
+            throw new RuntimeException('DEV_DB_NAME must be a different database from DB_NAME');
+        }
         $base = $this->str('BASE_PATH');
         if ($base !== '' && $base[0] !== '/') {
             throw new RuntimeException('BASE_PATH must start with / (e.g. /new)');
@@ -121,6 +141,12 @@ final class Config
     public function bool(string $key): bool
     {
         return (bool) ($this->values[$key] ?? false);
+    }
+
+    /** True when dev mode is using its own database (DEV_DB_NAME). */
+    public function usesDevDatabase(): bool
+    {
+        return $this->isDevLogin() && $this->str('DEV_DB_NAME') !== '';
     }
 
     public function isDevLogin(): bool

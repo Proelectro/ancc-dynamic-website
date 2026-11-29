@@ -102,6 +102,9 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
   `uniqueiitdid`, `category`, `department`. `IitdOAuth.php` follows this; `redirect_uri` is not sent unless configured.
   **Open question:** one docs page says `oauth2.iitd.ac.in`, another `oauth.iitd.ac.in`; the code defaults to `oauth2`. Asked in the
   request email; if it's `oauth`, set the three `IITD_OAUTH_*_URL` values in the server's config.php (no code change).
+- **Dev database (29 Nov):** optional `DEV_DB_NAME` (+ `DEV_DB_USER`/`DEV_DB_PASSWORD`) in config.php: when `AUTH_MODE=dev`
+  the app uses that database, in `iitd` mode always the main `DB_NAME`, so dev-login test users never reach the real DB.
+  Health check shows `"database":"dev"|"main"`. Needs a second MySQL database on the CSC server (ask webgroup@cc.iitd.ac.in).
 - Going public later: in config.php set `ENV=production`, `AUTH_MODE=iitd`, `IITD_OAUTH_CLIENT_ID/SECRET`, deploy, then run
   `bin/create-superadmin.php`. The registered redirect URI already points at the root, so moving there needs no change at IITD.
 - Shared hosting has **no background jobs**: do "scheduled" work lazily on request, via admin buttons, or with cron if CSC allows it.

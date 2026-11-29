@@ -12,6 +12,7 @@ return [
     'DB_NAME' => 'ancc',
     'DB_USER' => 'ancc',
     'DB_PASSWORD' => 'ancc',
+    // 'DEV_DB_NAME' => 'ancc_dev',   // optional: a separate database used only while AUTH_MODE is 'dev'
 
     'FRONTEND_URL' => 'http://localhost:5173',
     'JWT_SECRET' => 'dev-only-secret-not-for-production',
