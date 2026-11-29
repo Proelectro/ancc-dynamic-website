@@ -1,29 +1,15 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { z } from "zod";
 
-import { errorMessage } from "@/api/client";
-import { Button, Card, Field, Input, Select, Spinner } from "@/components/ui";
-import { useSiteConfig, useMe, useUpdateProfile } from "@/hooks/queries";
-import { PageHeader } from "@/layouts/Layouts";
+import { errorMessage, fieldErrors } from "@/api/client";
+import type { ProfileUpdate } from "@/api/types";
+import { Button, Card, Field, InfoList, Input, PageHeader, Select, Spinner } from "@/components/ui";
+import { useMe, useSiteConfig, useUpdateProfile } from "@/hooks/queries";
 
-const handle = z
-  .string()
-  .regex(/^[A-Za-z0-9_.-]{2,50}$/, "Letters, digits, _ . and - only")
-  .or(z.literal(""));
-
-const schema = z.object({
-  phone: z.string().regex(/^\+?[0-9 ]{10,15}$/, "Enter a valid phone number (10–15 digits)"),
-  hostel: z.string().min(1, "Pick your hostel"),
-  alt_email: z.string().email("Enter a valid email").or(z.literal("")),
-  codeforces: handle,
-  codechef: handle,
-});
-type FormValues = z.infer<typeof schema>;
+type FormValues = Required<ProfileUpdate>;
 
 export function ProfilePage() {
   const { data: me } = useMe();
@@ -33,8 +19,8 @@ export function ProfilePage() {
   const onboarding = params.get("onboarding") === "1";
   const navigate = useNavigate();
 
-  const form = useForm<FormValues>({ resolver: zodResolver(schema) });
-  const { register, handleSubmit, reset, formState } = form;
+  // The API validates; its 422 messages are shown under the matching fields.
+  const { register, handleSubmit, reset, setError, formState } = useForm<FormValues>();
 
   useEffect(() => {
     if (me)
@@ -56,7 +42,11 @@ export function ProfilePage() {
         toast.success("Profile saved");
         if (onboarding) navigate("/dashboard");
       },
-      onError: (e) => toast.error(errorMessage(e)),
+      onError: (e) => {
+        const fields = Object.entries(fieldErrors(e));
+        for (const [field, message] of fields) setError(field as keyof FormValues, { message });
+        if (!fields.length) toast.error(errorMessage(e));
+      },
     }),
   );
 
@@ -75,12 +65,15 @@ export function ProfilePage() {
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
           <Lock size={14} className="text-muted" /> From IITD (read-only)
         </h2>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <Item k="Name" v={me.name} />
-          <Item k="Kerberos ID" v={<span className="font-mono">{me.kerberos_id}</span>} />
-          <Item k="IITD email" v={me.iitd_email} />
-          <Item k="Department" v={me.department ?? "—"} />
-        </dl>
+        <InfoList
+          className="sm:grid-cols-2"
+          items={[
+            ["Name", me.name],
+            ["Kerberos ID", <span className="font-mono">{me.kerberos_id}</span>],
+            ["IITD email", me.iitd_email],
+            ["Department", me.department],
+          ]}
+        />
       </Card>
 
       <Card className="p-5">
@@ -116,15 +109,6 @@ export function ProfilePage() {
           </div>
         </form>
       </Card>
-    </div>
-  );
-}
-
-function Item({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted">{k}</dt>
-      <dd>{v}</dd>
     </div>
   );
 }

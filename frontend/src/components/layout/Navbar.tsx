@@ -7,10 +7,10 @@ import { AnccMark } from "@/components/brand/AnccMark";
 import { buttonStyles } from "@/components/ui";
 import { topNav } from "@/features/registry";
 import { useLogout, useMe } from "@/hooks/queries";
-import { isAdmin } from "@/lib/roles";
-import { cn, initials } from "@/lib/utils";
+import { ADMIN_ROLES, hasRole } from "@/lib/roles";
+import { cn, firstName, initials } from "@/lib/utils";
 
-export function Logo() {
+function Logo() {
   return (
     <Link to="/" className="flex items-center gap-3 text-fg" aria-label="ANCC home">
       <AnccMark className="h-5 w-auto" />
@@ -30,19 +30,12 @@ export function Navbar() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-6">
           <Logo />
-          <nav className="hidden items-center gap-1 sm:flex">
-            {topNav.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                className={({ isActive }) =>
-                  cn("rounded-md px-3 py-1.5 text-sm text-muted hover:text-fg", isActive && "text-fg font-medium")
-                }
-              >
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
+          <TopNav
+            className="hidden items-center gap-1 sm:flex"
+            link={(active) =>
+              cn("rounded-md px-3 py-1.5 text-sm text-muted hover:text-fg", active && "text-fg font-medium")
+            }
+          />
         </div>
 
         {me ? (
@@ -56,7 +49,7 @@ export function Navbar() {
               <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent">
                 {initials(me.name)}
               </span>
-              <span className="hidden max-w-32 truncate sm:inline">{me.name.split(" ")[0]}</span>
+              <span className="hidden max-w-32 truncate sm:inline">{firstName(me.name)}</span>
             </button>
             {open && (
               <div
@@ -70,7 +63,9 @@ export function Navbar() {
                 </div>
                 <MenuLink to="/dashboard" icon={<LayoutDashboard size={15} />} label="Dashboard" />
                 <MenuLink to="/profile" icon={<UserIcon size={15} />} label="Profile" />
-                {isAdmin(me.roles) && <MenuLink to="/admin/users" icon={<Shield size={15} />} label="Admin" />}
+                {hasRole(me.roles, ...ADMIN_ROLES) && (
+                  <MenuLink to="/admin/users" icon={<Shield size={15} />} label="Admin" />
+                )}
                 <button
                   role="menuitem"
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg"
@@ -90,20 +85,24 @@ export function Navbar() {
           </Link>
         )}
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-4 pb-2 sm:hidden">
-        {topNav.map((n) => (
-          <NavLink
-            key={n.to}
-            to={n.to}
-            className={({ isActive }) =>
-              cn("rounded-md px-3 py-1 text-sm text-muted", isActive && "bg-surface-2 text-fg")
-            }
-          >
-            {n.label}
-          </NavLink>
-        ))}
-      </nav>
+      <TopNav
+        className="flex gap-1 overflow-x-auto px-4 pb-2 sm:hidden"
+        link={(active) => cn("rounded-md px-3 py-1 text-sm text-muted", active && "bg-surface-2 text-fg")}
+      />
     </header>
+  );
+}
+
+/** The features' top-level links (desktop row, or the scrolling row on phones). */
+function TopNav({ className, link }: { className: string; link: (active: boolean) => string }) {
+  return (
+    <nav className={className}>
+      {topNav.map((n) => (
+        <NavLink key={n.to} to={n.to} className={({ isActive }) => link(isActive)}>
+          {n.label}
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 

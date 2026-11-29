@@ -1,10 +1,7 @@
-// About page and Meet the team, with the Jump Trading sponsor section (GitHub issue #7).
-// Everything for this feature stays in this folder.
-import { defineFeature } from "@/features/define";
-import { ComingSoonPage } from "@/pages/public/ErrorPages";
+import { ComingSoonPage } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "about",
+export default {
   publicRoutes: [
     {
       path: "/about",
@@ -17,4 +14,4 @@ export default defineFeature({
     },
   ],
   topNav: [{ to: "/about", label: "About", order: 40 }],
-});
+} satisfies FeatureModule;

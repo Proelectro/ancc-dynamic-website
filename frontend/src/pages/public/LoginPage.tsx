@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { BASE, errorMessage } from "@/api/client";
 import type { SiteConfig } from "@/api/types";
 import { authApi } from "@/api/endpoints";
+import { RolePicker } from "@/components/users";
 import { Badge, Button, Card, Field, Input, Spinner, buttonStyles } from "@/components/ui";
 import { queryKeys, useSiteConfig, useMe } from "@/hooks/queries";
-import { GRANTABLE_ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
-import { cn } from "@/lib/utils";
+import { roleLabel } from "@/lib/roles";
+import { firstName } from "@/lib/utils";
 
 const ERRORS: Record<string, string> = {
   iitd: "IITD login didn't complete. Please try again.",
@@ -75,7 +76,7 @@ function DevLogin({ next, users }: { next: string; users: SiteConfig["dev_users"
         <span className="text-xs text-muted">IITD login is replaced by this form locally</span>
       </div>
 
-      <p className="mb-2 text-xs font-medium text-muted">Quick login (seeded users)</p>
+      <p className="mb-2 text-xs font-medium text-muted">Quick login (sample users from bin/seed.php)</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {users.map((u) => (
           <Button
@@ -85,7 +86,7 @@ function DevLogin({ next, users }: { next: string; users: SiteConfig["dev_users"
             disabled={busy}
             onClick={() => go(u.kerberos_id, u.roles)}
           >
-            {ROLE_LABELS[(u.roles[0] ?? "member") as Role]}
+            {firstName(u.name)} · {roleLabel(u.roles[0] ?? "member")}
           </Button>
         ))}
       </div>
@@ -112,25 +113,7 @@ function DevLogin({ next, users }: { next: string; users: SiteConfig["dev_users"
         </Field>
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium">Extra roles</legend>
-          <div className="flex flex-wrap gap-2">
-            {GRANTABLE_ROLES.map((r) => {
-              const on = roles.includes(r);
-              return (
-                <button
-                  type="button"
-                  key={r}
-                  aria-pressed={on}
-                  onClick={() => setRoles((cur) => (on ? cur.filter((x) => x !== r) : [...cur, r]))}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-xs",
-                    on ? "border-accent bg-accent-soft text-accent" : "border-border text-muted hover:text-fg",
-                  )}
-                >
-                  {ROLE_LABELS[r]}
-                </button>
-              );
-            })}
-          </div>
+          <RolePicker value={roles} onChange={setRoles} />
         </fieldset>
         <Button type="submit" className="w-full" disabled={busy}>
           <LogIn size={16} /> Log in

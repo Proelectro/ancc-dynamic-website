@@ -1,12 +1,9 @@
-// ICPC flow (GitHub issue #6): teams, invites, icpc.global details, eligibility, the guide, and the
-// admin side. Everything for this feature stays in this folder.
 import { Trophy } from "lucide-react";
 
-import { defineFeature } from "@/features/define";
-import { ComingSoon, ComingSoonCard } from "@/pages/public/ErrorPages";
+import { ComingSoon, ComingSoonCard } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "icpc",
+export default {
   memberRoutes: [
     {
       path: "/icpc",
@@ -20,11 +17,10 @@ export default defineFeature({
     },
   ],
   topNav: [{ to: "/icpc", label: "ICPC", order: 30 }],
-  memberNav: [{ to: "/icpc", label: "ICPC", icon: <Trophy size={16} />, order: 30, soon: true }],
-  adminNav: [{ to: "/admin/icpc", label: "ICPC", icon: <Trophy size={16} />, order: 30, soon: true }],
+  memberNav: [{ to: "/icpc", label: "ICPC", icon: <Trophy size={16} />, order: 30 }],
+  adminNav: [{ to: "/admin/icpc", label: "ICPC", icon: <Trophy size={16} />, order: 30 }],
   dashboardCards: [
     {
-      id: "icpc",
       order: 30,
       element: (
         <ComingSoonCard
@@ -35,4 +31,4 @@ export default defineFeature({
       ),
     },
   ],
-});
+} satisfies FeatureModule;

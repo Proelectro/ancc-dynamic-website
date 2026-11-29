@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { RequireAuth, RequireRole } from "@/components/auth/guards";
 import { featureRoutes } from "@/features/registry";
 import { AdminLayout, DashboardLayout, PublicLayout } from "@/layouts/Layouts";
+import { ADMIN_ROLES } from "@/lib/roles";
 import { AdminUserDetailPage } from "@/pages/admin/AdminUserDetailPage";
 import { AdminUsersPage } from "@/pages/admin/AdminUsersPage";
 import { DashboardPage } from "@/pages/member/DashboardPage";
@@ -41,7 +42,7 @@ export const router = createBrowserRouter(
     {
       element: (
         <RequireAuth>
-          <RequireRole roles={["coordinator", "icpc_admin", "finance"]}>
+          <RequireRole roles={ADMIN_ROLES}>
             <AdminLayout />
           </RequireRole>
         </RequireAuth>

@@ -1,20 +1,41 @@
-import { type FeatureModule } from "@/features/define";
+import type { ReactNode } from "react";
+import type { RouteObject } from "react-router-dom";
 
-export type { DashboardCard, FeatureModule, SideNavItem, TopNavItem } from "@/features/define";
-
-/**
- * Finds every src/features/<name>/module.tsx (import.meta.glob), so adding or changing a feature never
- * means editing router.tsx, the menus or the dashboard. Folders starting with "_" are skipped.
- * Feature modules must import defineFeature from "@/features/define", never from this file.
- * Read these lists at render time (inside components), not at the top level of a module.
+/*
+ * Every src/features/<name>/module.tsx is found here (folders starting with "_" are skipped), so adding a
+ * feature never means editing the router, the menus or the dashboard. A module default-exports
+ * `{ ... } satisfies FeatureModule`, importing the type with `import type`: type imports disappear at build
+ * time, so modules never import this file at runtime and there's no import cycle.
  */
+
+/** A link in the top navigation bar. Lower `order` comes first. */
+export type TopNavItem = { to: string; label: string; order: number };
+
+/** A link in the member or admin side menu. `end`: match the URL exactly (for index pages). */
+export type SideNavItem = { to: string; label: string; icon: ReactNode; order: number; end?: boolean };
+
+/** A card on the member dashboard, below the profile. */
+export type DashboardCard = { order: number; element: ReactNode; wide?: boolean };
+
+export interface FeatureModule {
+  /** Pages anyone can open (public layout with the navbar and footer). */
+  publicRoutes?: RouteObject[];
+  /** Pages for logged-in users (member layout with the side menu). */
+  memberRoutes?: RouteObject[];
+  /** Admin pages, open to ADMIN_ROLES (lib/roles.ts). Wrap a page in <RequireRole> for a stricter check. */
+  adminRoutes?: RouteObject[];
+  topNav?: TopNavItem[];
+  memberNav?: SideNavItem[];
+  adminNav?: SideNavItem[];
+  dashboardCards?: DashboardCard[];
+}
 
 const found = import.meta.glob<{ default: FeatureModule }>("./*/module.tsx", { eager: true });
 
-export const features: FeatureModule[] = Object.entries(found)
-  .filter(([path]) => !path.startsWith("./_"))
-  .map(([, mod]) => mod.default)
-  .sort((a, b) => a.id.localeCompare(b.id));
+const features: FeatureModule[] = Object.keys(found)
+  .filter((path) => !path.startsWith("./_"))
+  .sort()
+  .map((path) => found[path]!.default);
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 

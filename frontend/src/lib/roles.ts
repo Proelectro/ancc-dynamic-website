@@ -1,7 +1,11 @@
+// Mirrors backend/src/Support/Roles.php. super_admin passes every check; everyone is a member.
 export const GRANTABLE_ROLES = ["coordinator", "icpc_admin", "finance", "super_admin"] as const;
 export type Role = "member" | (typeof GRANTABLE_ROLES)[number];
 
-export const ROLE_LABELS: Record<Role, string> = {
+/** Roles that may open the admin area (Roles::ANY_ADMIN). */
+export const ADMIN_ROLES: Role[] = ["coordinator", "icpc_admin", "finance"];
+
+const LABELS: Record<Role, string> = {
   member: "Member",
   coordinator: "Coordinator",
   icpc_admin: "ICPC admin",
@@ -16,13 +20,10 @@ export const ROLE_HELP: Record<(typeof GRANTABLE_ROLES)[number], string> = {
   super_admin: "Everything, plus roles, About page and audit log",
 };
 
+export const roleLabel = (role: string) => LABELS[role as Role] ?? role;
+
 export function hasRole(userRoles: string[] | undefined, ...required: Role[]) {
   if (!userRoles) return false;
-  if (userRoles.includes("super_admin")) return true;
-  if (required.includes("member")) return true;
+  if (userRoles.includes("super_admin") || required.includes("member")) return true;
   return required.some((r) => userRoles.includes(r));
-}
-
-export function isAdmin(userRoles: string[] | undefined) {
-  return hasRole(userRoles, "coordinator", "icpc_admin", "finance");
 }

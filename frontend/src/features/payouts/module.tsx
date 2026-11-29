@@ -1,12 +1,9 @@
-// Prizes and reimbursements tracking (GitHub issue #5): the 4-step payout flow, claims with receipts,
-// and the finance queue. Everything for this feature stays in this folder.
 import { Gift } from "lucide-react";
 
-import { defineFeature } from "@/features/define";
-import { ComingSoon, ComingSoonCard } from "@/pages/public/ErrorPages";
+import { ComingSoon, ComingSoonCard } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "payouts",
+export default {
   memberRoutes: [
     {
       path: "/dashboard/payouts",
@@ -19,11 +16,10 @@ export default defineFeature({
       element: <ComingSoon title="Finance" what="Move prizes and reimbursements through their steps." />,
     },
   ],
-  memberNav: [{ to: "/dashboard/payouts", label: "Prizes & reimb.", icon: <Gift size={16} />, order: 20, soon: true }],
-  adminNav: [{ to: "/admin/finance", label: "Finance", icon: <Gift size={16} />, order: 20, soon: true }],
+  memberNav: [{ to: "/dashboard/payouts", label: "Prizes & reimb.", icon: <Gift size={16} />, order: 20 }],
+  adminNav: [{ to: "/admin/finance", label: "Finance", icon: <Gift size={16} />, order: 20 }],
   dashboardCards: [
     {
-      id: "payouts",
       order: 20,
       element: (
         <ComingSoonCard
@@ -34,4 +30,4 @@ export default defineFeature({
       ),
     },
   ],
-});
+} satisfies FeatureModule;
