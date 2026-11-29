@@ -36,7 +36,7 @@ frontend/src/features/events/
   types.ts        TypeScript types for this feature's API
 ```
 
-`module.tsx` declares everything with `defineFeature({ ... })`: `publicRoutes`, `memberRoutes`
+`module.tsx` declares everything with `defineFeature({ ... })` (import it from `"@/features/define"`): `publicRoutes`, `memberRoutes`
 (login required), `adminRoutes`, `topNav`, `memberNav`, `adminNav` and `dashboardCards`.
 The `order` number on menu items decides where they appear. See `src/features/registry.ts` for
 all options and `src/features/_template/module.tsx` for an example.

@@ -1,7 +1,7 @@
 // Audit log page for super admins (part of GitHub issue #9). Everything for this feature stays in this folder.
 import { ScrollText } from "lucide-react";
 
-import { defineFeature } from "@/features/registry";
+import { defineFeature } from "@/features/define";
 import { ComingSoon } from "@/pages/public/ErrorPages";
 
 export default defineFeature({

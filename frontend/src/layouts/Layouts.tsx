@@ -65,14 +65,15 @@ function SideNav({ items, title }: { items: SideNavItem[]; title: string }) {
   );
 }
 
-// Core menu items; features add theirs in src/features/*/module.tsx. Lower `order` comes first.
-const DASH_ITEMS: SideNavItem[] = [
+// Core menu items plus the features' (src/features/*/module.tsx). Built when rendering, not when this
+// file loads, because feature pages import this file (for PageHeader) while the registry is loading.
+const dashItems = (): SideNavItem[] => [
   { to: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} />, order: 0, end: true },
   ...memberNav,
   { to: "/profile", label: "Profile", icon: <UserIcon size={16} />, order: 1000 },
 ];
 
-const ADMIN_ITEMS: SideNavItem[] = [
+const adminItems = (): SideNavItem[] => [
   { to: "/admin/users", label: "Users & roles", icon: <Users size={16} />, order: 0 },
   ...adminNav,
 ];
@@ -91,8 +92,8 @@ function ShellLayout({ items, title }: { items: SideNavItem[]; title: string }) 
   );
 }
 
-export const DashboardLayout = () => <ShellLayout items={DASH_ITEMS} title="Member" />;
-export const AdminLayout = () => <ShellLayout items={ADMIN_ITEMS} title="Admin" />;
+export const DashboardLayout = () => <ShellLayout items={dashItems()} title="Member" />;
+export const AdminLayout = () => <ShellLayout items={adminItems()} title="Admin" />;
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
   return (
