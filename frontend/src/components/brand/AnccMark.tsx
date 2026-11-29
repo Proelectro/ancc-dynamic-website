@@ -2,7 +2,7 @@
  * The ANCC logo mark, < /\ || (( >, drawn as SVG so it stays sharp at any size.
  * Orange strokes use the brand orange; the strokes that are white in the original logo use
  * currentColor, so they show as white on slate and as slate on light backgrounds.
- * Originals: public/brand/ancc-logo.jpg and ancc-logo-transparent.png.
+ * Originals (not served): frontend/brand/ancc-logo.jpg and ancc-logo-transparent.png.
  */
 export function AnccMark({ className, title = "ANCC" }: { className?: string; title?: string }) {
   return (

@@ -1,4 +1,4 @@
-.PHONY: install dev backend frontend migrate seed test lint deploy
+.PHONY: install dev backend frontend migrate seed test lint
 
 install:
 	cd backend && composer install
@@ -27,6 +27,3 @@ test:
 lint:
 	cd backend && composer lint
 	cd frontend && npm run lint && npm run typecheck
-
-deploy:
-	deploy/iitd/deploy.sh
