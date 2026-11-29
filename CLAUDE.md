@@ -32,7 +32,7 @@ backend/   public/index.php (local entry) · src/{App,Config,Db,Migrator,Users,A
            src/Features/<Name>/Module.php (feature modules, auto-discovered by App::featureModules(); _Template skipped)
 frontend/  src/{api,hooks/queries.ts,components,layouts,pages,lib} · router.tsx (basename from VITE_BASE)
            src/features/<name>/module.tsx (feature modules: routes, nav, dashboard cards; found by features/registry.ts)
-deploy/iitd/  deploy.sh (check|setup|deploy|update|logs|reset-db) + templates + README.md
+deploy/iitd/  deploy.sh (check|setup|deploy|update|logs|backup|backups|restore|reset-db) + templates + README.md
 docs/plan.md  full spec · .github/ CI + CODEOWNERS
 ```
 
@@ -102,6 +102,11 @@ install PHPUnit with `apt-get install phpunit` and run `phpunit` from `backend/`
   `uniqueiitdid`, `category`, `department`. `IitdOAuth.php` follows this; `redirect_uri` is not sent unless configured.
   **Open question:** one docs page says `oauth2.iitd.ac.in`, another `oauth.iitd.ac.in`; the code defaults to `oauth2`. Asked in the
   request email; if it's `oauth`, set the three `IITD_OAUTH_*_URL` values in the server's config.php (no code change).
+- **One database for now (29 Nov):** CSC gave one DB (`ancc`; our user only has rights on it), and the user chose not to ask
+  for a second one. Switching the server between dev and IITD login means `deploy.sh reset-db`, which always takes a backup
+  first. `deploy.sh backup | backups | restore <file>` keep gzipped dumps in `https/app/backups/` (mode 700), named
+  `ancc-<prod|dev>-<YYYYMMDD-HHMMSS>[-reason].sql.gz` by the current AUTH_MODE. Once real users exist, never switch back to dev.
+  (PR #20 added an optional `DEV_DB_NAME` for a second database; not merged.)
 - Going public later: in config.php set `ENV=production`, `AUTH_MODE=iitd`, `IITD_OAUTH_CLIENT_ID/SECRET`, deploy, then run
   `bin/create-superadmin.php`. The registered redirect URI already points at the root, so moving there needs no change at IITD.
 - Shared hosting has **no background jobs**: do "scheduled" work lazily on request, via admin buttons, or with cron if CSC allows it.
