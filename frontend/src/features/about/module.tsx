@@ -1,6 +1,6 @@
 // About page and Meet the team, with the Jump Trading sponsor section (GitHub issue #7).
 // Everything for this feature stays in this folder.
-import { defineFeature } from "@/features/registry";
+import { defineFeature } from "@/features/define";
 import { ComingSoonPage } from "@/pages/public/ErrorPages";
 
 export default defineFeature({

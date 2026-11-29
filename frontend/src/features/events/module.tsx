@@ -2,7 +2,7 @@
 // photos and a link to wherever registration happens. Everything for this feature stays in this folder.
 import { CalendarDays } from "lucide-react";
 
-import { defineFeature } from "@/features/registry";
+import { defineFeature } from "@/features/define";
 import { ComingSoonPage } from "@/pages/public/ErrorPages";
 
 export default defineFeature({
