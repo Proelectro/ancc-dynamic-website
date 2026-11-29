@@ -6,7 +6,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/_boot.php';
 
-$users = new Ancc\Users(Ancc\Db::connect(ancc_config()));
+$db = Ancc\Db::connect(Ancc\Config::load());
+$users = new Ancc\Users($db);
 $sample = [
     ['cs1240001', 'Aarav Sharma', 'Girnar', [], '+91 98100 00001'],
     ['ee1250002', 'Diya Patel', 'Himadri', [], '+91 98100 00002'],
@@ -28,7 +29,6 @@ foreach ($sample as [$kid, $name, $hostel, $roles, $phone]) {
 echo 'Seeded ', count($sample), " users.\n";
 
 // Each feature's sample data: src/Features/*/seed.php (folders starting with "_" are skipped).
-$db = Ancc\Db::connect(ancc_config());
 $seeds = glob(dirname(__DIR__) . '/src/Features/*/seed.php') ?: [];
 sort($seeds);
 foreach ($seeds as $seed) {

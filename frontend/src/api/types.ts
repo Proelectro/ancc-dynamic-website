@@ -15,7 +15,6 @@ export interface User {
   hostel: string | null;
   codeforces: string | null;
   codechef: string | null;
-  avatar_url: string | null;
   is_active: boolean;
   profile_complete: boolean;
   roles: string[];

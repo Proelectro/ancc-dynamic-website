@@ -24,6 +24,6 @@ export const adminApi = {
       .then((r) => r.data),
   user: (id: string) => api.get<User>(`/admin/users/${id}`).then((r) => r.data),
   setRoles: (id: string, roles: string[]) => api.put<User>(`/admin/users/${id}/roles`, { roles }).then((r) => r.data),
-  update: (id: string, body: { is_active?: boolean; bank_details_on_file?: boolean }) =>
+  update: (id: string, body: { is_active: boolean }) =>
     api.patch<User>(`/admin/users/${id}`, body).then((r) => r.data),
 };

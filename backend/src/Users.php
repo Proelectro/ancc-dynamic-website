@@ -142,7 +142,7 @@ final class Users
     }
 
     /**
-     * The public JSON shape of a user (same as the old UserOut schema).
+     * The JSON shape of a user (frontend/src/api/types.ts mirrors it).
      * @param array<string, mixed> $u
      * @return array<string, mixed>
      */
@@ -160,7 +160,6 @@ final class Users
             'hostel' => $u['hostel'],
             'codeforces' => $u['codeforces'],
             'codechef' => $u['codechef'],
-            'avatar_url' => $u['avatar_url'],
             'is_active' => (bool) $u['is_active'],
             'profile_complete' => !empty($u['phone']) && !empty($u['hostel']),
             'roles' => $u['roles'],

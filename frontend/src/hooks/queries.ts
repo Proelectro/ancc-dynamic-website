@@ -74,7 +74,7 @@ export function useSetRoles(id: string) {
 export function useAdminUpdateUser(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { is_active?: boolean; bank_details_on_file?: boolean }) => adminApi.update(id, body),
+    mutationFn: (body: { is_active: boolean }) => adminApi.update(id, body),
     onSuccess: (u) => {
       qc.setQueryData(queryKeys.adminUser(id), u);
       qc.invalidateQueries({ queryKey: ["admin", "users"] });

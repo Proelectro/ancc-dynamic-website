@@ -97,12 +97,10 @@ final class UsersTest extends ApiTestCase
         $this->assertSame(403, $r->status);
     }
 
-    public function testFinanceCanMarkBankDetailsButNotDeactivate(): void
+    public function testFinanceCannotDeactivate(): void
     {
         $target = $this->newClient()->login('ee1230002');
         $this->client->login('ch1210006', ['finance']);
-        $r = $this->client->request('PATCH', "/api/v1/admin/users/{$target['id']}", ['bank_details_on_file' => true]);
-        $this->assertSame(200, $r->status, $r->body);
         $r = $this->client->request('PATCH', "/api/v1/admin/users/{$target['id']}", ['is_active' => false]);
         $this->assertSame(403, $r->status);
     }

@@ -11,7 +11,7 @@ if (count($argv) !== 2) {
     fwrite(STDERR, "Usage: php bin/create-superadmin.php <kerberos_id>\n");
     exit(1);
 }
-$users = new Ancc\Users(Ancc\Db::connect(ancc_config()));
+$users = new Ancc\Users(Ancc\Db::connect(Ancc\Config::load()));
 $user = $users->findByKerberos($argv[1]);
 if ($user === null) {
     fwrite(STDERR, "No user {$argv[1]}. Ask them to log in with IITD once first.\n");

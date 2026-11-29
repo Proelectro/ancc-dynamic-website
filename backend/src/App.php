@@ -37,16 +37,11 @@ final class App
         $this->router = $this->routes();
     }
 
-    public static function fromConfig(?string $file = null): self
-    {
-        return new self(Config::load($file));
-    }
-
     /** Front-controller entry point (public/index.php, or api.php on the server). */
     public static function main(?string $configFile = null): void
     {
         try {
-            $app = self::fromConfig($configFile);
+            $app = new self(Config::load($configFile));
         } catch (Throwable $e) {
             error_log('ANCC config error: ' . $e->getMessage());
             Response::json(['detail' => 'Server misconfigured; see the error log'], 500)->send();

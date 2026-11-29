@@ -16,11 +16,6 @@ final class Db
     {
     }
 
-    public static function fromPdo(PDO $pdo): self
-    {
-        return new self(static fn () => $pdo);
-    }
-
     public function pdo(): PDO
     {
         return $this->pdo ??= ($this->connector)();
