@@ -80,7 +80,16 @@ Other commands (run from the clone):
 |---|---|
 | `deploy/iitd/deploy.sh logs` | Show the end of Apache's error log (start here when something breaks) |
 | `deploy/iitd/deploy.sh check` | Re-test the server setup |
-| `deploy/iitd/deploy.sh reset-db` | Delete all tables and recreate them (asks you to type RESET) |
+| `deploy/iitd/deploy.sh backup` | Save the database to `/var/www/ancc/https/app/backups/` |
+| `deploy/iitd/deploy.sh backups` | List saved backups |
+| `deploy/iitd/deploy.sh restore <file>` | Replace the database with a backup (backs up the current data first; asks you to type RESTORE) |
+| `deploy/iitd/deploy.sh reset-db` | Back up, then delete all tables and recreate them (asks you to type RESET) |
+
+Backups are named after the mode the site was in: `ancc-prod-…` while on IITD login, `ancc-dev-…` while on dev
+login, plus the date and time and why it was taken (`-before-reset`, `-before-restore`), e.g.
+`ancc-prod-20261129-083015-before-reset.sql.gz`. Restoring a backup from the other mode asks you to confirm.
+The folder isn't on the web, but backups contain students' details, so copy them to a private place, e.g.
+`scp <kerberos-id>@ancc.iitd.ac.in:/var/www/ancc/https/app/backups/<file> .` from your laptop.
 
 ## Deploying from your own machine instead
 

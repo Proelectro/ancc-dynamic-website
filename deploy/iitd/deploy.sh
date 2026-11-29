@@ -10,7 +10,10 @@
 #   deploy/iitd/deploy.sh            # build and upload the app (same as "deploy")
 #   deploy/iitd/deploy.sh update     # on the server: git pull the deploy branch, then deploy
 #   deploy/iitd/deploy.sh logs       # show the last lines of Apache's error log
-#   deploy/iitd/deploy.sh reset-db   # drop ALL tables and recreate them (asks first)
+#   deploy/iitd/deploy.sh backup     # save the database to app/backups/ (named prod or dev by mode)
+#   deploy/iitd/deploy.sh backups    # list saved backups
+#   deploy/iitd/deploy.sh restore F  # replace the database with backup F (backs up first, asks first)
+#   deploy/iitd/deploy.sh reset-db   # back up, then drop ALL tables and recreate them (asks first)
 #
 # Layout on the server (see deploy/iitd/README.md):
 #   https://ancc.iitd.ac.in/new/        -> /var/www/ancc/https/html/new/  (React build, .htaccess, api.php)
@@ -313,12 +316,120 @@ cmd_update() {
   exec "$0" deploy  # run the freshly pulled version of this script
 }
 
+# Database backups on the server, in $APP/backups/ (not on the web, mode 700). File names say which
+# database mode they came from: prod (IITD login) or dev (dev login), e.g.
+#   ancc-prod-20261129-083015-before-reset.sql.gz
+# The MySQL login is read from config.php into a temporary option file that is deleted right away.
+db_tool() { # db_tool <info|backup|list|restore> [reason-or-file]
+  remote_script "$APP" "$REMOTE_PHP" "$@" <<'REMOTE'
+set -euo pipefail
+APP=$1; PHP=$2; ACTION=$3; ARG=${4:-}
+DIR="$APP/backups"
+umask 077
+mkdir -p "$DIR"
+chmod 700 "$DIR"
+cd "$APP"
+cnf="$(mktemp "$DIR/.my.cnf.XXXXXX")"
+trap 'rm -f "$cnf"' EXIT
+read -r DB MODE < <(ANCC_CONFIG="$APP/config.php" "$PHP" -r '
+  require "backend/src/bootstrap.php";
+  $c = Ancc\Config::load();
+  $q = chr(34);
+  $e = fn ($v) => $q . addcslashes($v, "\\" . $q) . $q;
+  $cnf = "[client]\nuser=" . $e($c->str("DB_USER")) . "\npassword=" . $e($c->str("DB_PASSWORD"))
+    . "\nhost=" . $e($c->str("DB_HOST")) . "\nport=" . $c->int("DB_PORT") . "\n";
+  if ($c->str("DB_SOCKET") !== "") { $cnf .= "socket=" . $e($c->str("DB_SOCKET")) . "\n"; }
+  file_put_contents($argv[1], $cnf);
+  echo $c->str("DB_NAME"), " ", $c->isDevLogin() ? "dev" : "prod", "\n";
+' "$cnf")
+
+backup() { # backup <reason>
+  local out="$DIR/$DB-$MODE-$(date +%Y%m%d-%H%M%S)${1:+-$1}.sql.gz"
+  mysqldump --defaults-extra-file="$cnf" --single-transaction --no-tablespaces --set-gtid-purged=OFF "$DB" \
+    | gzip >"$out.part"
+  if ! gzip -t "$out.part" || ! zcat "$out.part" | tail -n 1 | grep -q 'Dump completed'; then
+    rm -f "$out.part"
+    echo "   backup FAILED (nothing was changed)" >&2
+    exit 1
+  fi
+  mv "$out.part" "$out"
+  echo "   saved $out ($(du -h "$out" | cut -f1))"
+}
+
+case "$ACTION" in
+  info) echo "$DB $MODE" ;;
+  backup) backup "$ARG" ;;
+  list)
+    shopt -s nullglob
+    files=("$DIR"/*.sql.gz)
+    if [ ${#files[@]} -eq 0 ]; then echo "   no backups yet in $DIR"; exit 0; fi
+    echo "   in $DIR (current database: $DB, mode: $MODE)"
+    for f in "${files[@]}"; do printf '   %-60s %6s\n' "$(basename "$f")" "$(du -h "$f" | cut -f1)"; done
+    ;;
+  restore)
+    file="$ARG"; [ -f "$file" ] || file="$DIR/$ARG"
+    [ -f "$file" ] || { echo "   no such backup: $ARG (see: deploy/iitd/deploy.sh backups)" >&2; exit 1; }
+    backup before-restore
+    ANCC_CONFIG="$APP/config.php" "$PHP" -r '
+      require "backend/src/bootstrap.php";
+      $c = Ancc\Config::load();
+      (new Ancc\Migrator(Ancc\Db::connect($c), "backend/migrations"))->dropAll();'
+    zcat "$file" | mysql --defaults-extra-file="$cnf" "$DB"
+    echo "   restored $(basename "$file") into $DB"
+    cd "$APP/backend" && ANCC_CONFIG="$APP/config.php" "$PHP" bin/migrate.php | sed 's/^/   /'
+    ;;
+  *) echo "unknown db_tool action $ACTION" >&2; exit 1 ;;
+esac
+REMOTE
+}
+
+cmd_backup() {
+  connect
+  say "Backing up the database"
+  db_tool backup "${1:-}"
+}
+
+cmd_backups() {
+  connect
+  db_tool list
+}
+
+cmd_restore() {
+  local file="${1:-}"
+  connect
+  if [ -z "$file" ]; then
+    db_tool list
+    die "Say which backup to restore: deploy/iitd/deploy.sh restore <file name>"
+  fi
+  local db mode from
+  read -r db mode < <(db_tool info)
+  from="$(basename "$file" | sed -n 's/^[^-]*-\(prod\|dev\)-.*/\1/p')"
+  warn "This replaces ALL data in the $db database ($mode mode) with $(basename "$file")."
+  warn "The current data is backed up first."
+  if [ -n "$from" ] && [ "$from" != "$mode" ]; then
+    warn "That backup is from $from mode, but the site is now in $mode mode."
+    local again
+    read -r -p "Type $from to restore it anyway: " again
+    [ "$again" = "$from" ] || die "Cancelled."
+  fi
+  local answer
+  read -r -p "Type RESTORE to continue: " answer
+  [ "$answer" = "RESTORE" ] || die "Cancelled."
+  db_tool restore "$file"
+  say "Database restored."
+}
+
 cmd_reset_db() {
   connect
-  warn "This deletes ALL data in the ancc database on the server (users, roles, everything)."
+  local db mode
+  read -r db mode < <(db_tool info)
+  warn "This deletes ALL data in the $db database ($mode mode): users, roles, everything."
+  warn "A backup is saved first (deploy/iitd/deploy.sh backups lists them)."
   local answer
   read -r -p "Type RESET to continue: " answer
   [ "$answer" = "RESET" ] || die "Cancelled."
+  say "Backing up the database first"
+  db_tool backup before-reset || die "Backup failed, so nothing was deleted."
   remote "cd $APP/backend && ANCC_CONFIG=$APP/config.php $REMOTE_PHP bin/migrate.php --reset"
   say "Database reset."
 }
@@ -335,6 +446,9 @@ case "${1:-deploy}" in
   update) cmd_update ;;
   logs) cmd_logs "${2:-40}" ;;
   reset-db) cmd_reset_db ;;
-  -h | --help | help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) die "Unknown command '$1'. Try: check, setup, deploy, update, logs, reset-db" ;;
+  backup) cmd_backup "${2:-}" ;;
+  backups) cmd_backups ;;
+  restore) cmd_restore "${2:-}" ;;
+  -h | --help | help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "Unknown command '$1'. Try: check, setup, deploy, update, logs, backup, backups, restore, reset-db" ;;
 esac
