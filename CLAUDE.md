@@ -42,6 +42,8 @@ Conventions (full contributor guide: `CONTRIBUTING.md`; juniors work on features
   feature's own pages/components/api.ts/hooks.ts/types.ts; backend `src/Features/<Name>/Module.php` implementing
   `Ancc\FeatureModule::register(App, Router)`, plus Controller/queries/seed.php; tests in `backend/tests/Features/`.
   Never add feature routes/nav to `router.tsx`, `Layouts.tsx`, `Navbar.tsx`, `App.php` or the dashboard endpoint.
+  Modules import `defineFeature` from `@/features/define` (never from `registry.ts`: that's a circular import that blanked
+  the site on 29 Nov). Read registry lists (`topNav`, `memberNav`, ...) inside components, not at module top level.
   Folders: events (#4), resources (#17), about (#7), icpc (#6), payouts (#5), alumni (#8), audit (#9); general UI is #18.
 - **Adding a core endpoint** (rare): a controller method, one line in `App::routes()`, a PHPUnit test, and the TS type.
 - **Schema change:** add `backend/migrations/YYYYMMDD_HHMM_<feature>_<what>.sql` (timestamp, not a number; forward-only;

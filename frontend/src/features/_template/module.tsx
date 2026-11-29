@@ -3,7 +3,7 @@
 // TanStack Query hooks (hooks.ts) and types (types.ts). It is picked up automatically.
 import { Sparkles } from "lucide-react";
 
-import { defineFeature } from "@/features/registry";
+import { defineFeature } from "@/features/define";
 import { ComingSoonCard, ComingSoonPage } from "@/pages/public/ErrorPages";
 
 export default defineFeature({

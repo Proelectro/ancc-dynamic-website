@@ -10,9 +10,6 @@ import { useLogout, useMe } from "@/hooks/queries";
 import { isAdmin } from "@/lib/roles";
 import { cn, initials } from "@/lib/utils";
 
-// Top links come from src/features/*/module.tsx (topNav).
-const NAV = topNav;
-
 export function Logo() {
   return (
     <Link to="/" className="flex items-center gap-3 text-fg" aria-label="ANCC home">
@@ -34,7 +31,7 @@ export function Navbar() {
         <div className="flex items-center gap-6">
           <Logo />
           <nav className="hidden items-center gap-1 sm:flex">
-            {NAV.map((n) => (
+            {topNav.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
@@ -94,7 +91,7 @@ export function Navbar() {
         )}
       </div>
       <nav className="flex gap-1 overflow-x-auto px-4 pb-2 sm:hidden">
-        {NAV.map((n) => (
+        {topNav.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
