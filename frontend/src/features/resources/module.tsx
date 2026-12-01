@@ -1,10 +1,7 @@
-// Resources (GitHub issue #17): learning material for competitive programming. Everything for this
-// feature stays in this folder.
-import { defineFeature } from "@/features/define";
-import { ComingSoonPage } from "@/pages/public/ErrorPages";
+import { ComingSoonPage } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "resources",
+export default {
   publicRoutes: [
     {
       path: "/resources",
@@ -17,4 +14,4 @@ export default defineFeature({
     },
   ],
   topNav: [{ to: "/resources", label: "Resources", order: 20 }],
-});
+} satisfies FeatureModule;

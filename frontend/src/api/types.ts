@@ -1,7 +1,4 @@
-/*
- * API shapes returned by the PHP backend (backend/src). Keep in sync with Users::out()
- * and the controllers when you change a response.
- */
+/* Response shapes of the PHP API (backend/src). `User` mirrors Users::out(). */
 
 export interface User {
   id: string;
@@ -15,9 +12,9 @@ export interface User {
   hostel: string | null;
   codeforces: string | null;
   codechef: string | null;
-  avatar_url: string | null;
   is_active: boolean;
-  profile_complete: boolean;
+  /** Required profile fields that are still empty, e.g. ["phone", "hostel"]. */
+  profile_missing: string[];
   roles: string[];
   last_login_at: string | null;
 }
@@ -29,21 +26,18 @@ export interface UserList {
   page_size: number;
 }
 
-export interface Dashboard {
-  profile: User;
-  profile_missing: string[];
-}
-
 /** Fields a member may edit. Empty string clears a field. */
 export interface ProfileUpdate {
-  phone?: string | null;
-  alt_email?: string | null;
-  hostel?: string | null;
-  codeforces?: string | null;
-  codechef?: string | null;
+  phone?: string;
+  alt_email?: string;
+  hostel?: string;
+  codeforces?: string;
+  codechef?: string;
 }
 
-export interface AuthConfig {
-  mode: "dev" | "iitd";
+/** GET /config: what the app needs before anyone logs in. `dev_users` is empty unless AUTH_MODE=dev. */
+export interface SiteConfig {
+  auth_mode: "dev" | "iitd";
   hostels: string[];
+  dev_users: { kerberos_id: string; name: string; roles: string[] }[];
 }

@@ -11,6 +11,9 @@ use Ancc\Support\Uuid;
 /** Database access for users and their roles. Rows are plain arrays with a `roles` list added. */
 final class Users
 {
+    /** Profile fields a member must fill in; the frontend nags until they're set. */
+    public const REQUIRED_PROFILE = ['phone', 'hostel'];
+
     public function __construct(private Db $db)
     {
     }
@@ -102,8 +105,9 @@ final class Users
         $where = [];
         $params = [];
         if ($q !== null && trim($q) !== '') {
-            $like = '%' . strtolower(trim($q)) . '%';
-            $where[] = '(LOWER(u.name) LIKE ? OR u.kerberos_id LIKE ?)';
+            // The columns' collation is case-insensitive. Escape LIKE's own wildcards in the search text.
+            $like = '%' . addcslashes(trim($q), '%_\\') . '%';
+            $where[] = '(u.name LIKE ? OR u.kerberos_id LIKE ?)';
             array_push($params, $like, $like);
         }
         if ($hostel !== null && $hostel !== '') {
@@ -142,7 +146,7 @@ final class Users
     }
 
     /**
-     * The public JSON shape of a user (same as the old UserOut schema).
+     * The JSON shape of a user (frontend/src/api/types.ts mirrors it).
      * @param array<string, mixed> $u
      * @return array<string, mixed>
      */
@@ -160,9 +164,8 @@ final class Users
             'hostel' => $u['hostel'],
             'codeforces' => $u['codeforces'],
             'codechef' => $u['codechef'],
-            'avatar_url' => $u['avatar_url'],
             'is_active' => (bool) $u['is_active'],
-            'profile_complete' => !empty($u['phone']) && !empty($u['hostel']),
+            'profile_missing' => array_values(array_filter(self::REQUIRED_PROFILE, static fn ($f) => empty($u[$f]))),
             'roles' => $u['roles'],
             'last_login_at' => Db::iso($u['last_login_at']),
         ];

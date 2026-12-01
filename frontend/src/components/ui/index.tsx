@@ -137,3 +137,29 @@ export function Spinner() {
     </div>
   );
 }
+
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/** Label/value pairs in a grid. Empty values show as "—". */
+export function InfoList({ items, className }: { items: [string, ReactNode][]; className?: string }) {
+  return (
+    <dl className={cn("grid gap-3 text-sm", className)}>
+      {items.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-xs text-muted">{label}</dt>
+          <dd className="truncate">{value ?? "—"}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

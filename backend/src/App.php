@@ -8,8 +8,7 @@ use Ancc\Auth\IitdOAuth;
 use Ancc\Auth\Session;
 use Ancc\Controllers\AdminUserController;
 use Ancc\Controllers\AuthController;
-use Ancc\Controllers\DashboardController;
-use Ancc\Controllers\HealthController;
+use Ancc\Controllers\SiteController;
 use Ancc\Controllers\UserController;
 use Ancc\Http\HttpError;
 use Ancc\Http\Request;
@@ -21,12 +20,11 @@ use Throwable;
 /** Wires everything together and turns a Request into a Response. */
 final class App
 {
+    public readonly Db $db;
     public readonly Users $users;
     public readonly Session $session;
     public readonly Audit $audit;
     private Router $router;
-
-    public readonly Db $db;
 
     public function __construct(public readonly Config $config, ?Db $db = null)
     {
@@ -37,16 +35,11 @@ final class App
         $this->router = $this->routes();
     }
 
-    public static function fromConfig(?string $file = null): self
-    {
-        return new self(Config::load($file));
-    }
-
     /** Front-controller entry point (public/index.php, or api.php on the server). */
     public static function main(?string $configFile = null): void
     {
         try {
-            $app = self::fromConfig($configFile);
+            $app = new self(Config::load($configFile));
         } catch (Throwable $e) {
             error_log('ANCC config error: ' . $e->getMessage());
             Response::json(['detail' => 'Server misconfigured; see the error log'], 500)->send();
@@ -92,29 +85,25 @@ final class App
     private function routes(): Router
     {
         $r = new Router();
+        $site = new SiteController($this);
         $auth = new AuthController($this, new IitdOAuth($this->config));
         $users = new UserController($this);
-        $dashboard = new DashboardController($this);
         $admin = new AdminUserController($this);
-        $health = new HealthController($this);
 
-        $r->add('GET', '/api/v1/health', $health->health(...));
+        $r->add('GET', '/api/v1/health', $site->health(...));
+        $r->add('GET', '/api/v1/config', $site->config(...));
 
-        $r->add('GET', '/api/v1/auth/config', $auth->config(...));
         $r->add('GET', '/api/v1/auth/login', $auth->login(...));
         $r->add('GET', '/api/v1/auth/callback', $auth->callback(...));
         if ($this->config->isDevLogin()) {
-            // Never registered in IITD mode, so the endpoint simply doesn't exist in production.
+            // Never registered in IITD mode, so the endpoint simply doesn't exist there.
             $r->add('POST', '/api/v1/auth/dev-login', $auth->devLogin(...));
         }
         $r->add('POST', '/api/v1/auth/refresh', $auth->refresh(...));
         $r->add('POST', '/api/v1/auth/logout', $auth->logout(...));
-        $r->add('GET', '/api/v1/auth/me', $auth->me(...));
 
         $r->add('GET', '/api/v1/users/me', $users->me(...));
         $r->add('PATCH', '/api/v1/users/me', $users->updateMe(...));
-
-        $r->add('GET', '/api/v1/dashboard', $dashboard->show(...));
 
         $r->add('GET', '/api/v1/admin/users', $admin->list(...));
         $r->add('GET', '/api/v1/admin/users/{id}', $admin->show(...));
@@ -128,17 +117,27 @@ final class App
     }
 
     /**
-     * Every src/Features/<Name>/Module.php, in folder-name order. Folders starting with "_" are skipped.
-     * @return list<FeatureModule>
+     * Every src/Features/<Name>/ folder, by name. Folders starting with "_" (like _Template) are skipped.
+     * @return array<string, string> name => absolute path
      */
+    public static function featureDirs(): array
+    {
+        $dirs = [];
+        foreach (glob(__DIR__ . '/Features/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (!str_starts_with(basename($dir), '_')) {
+                $dirs[basename($dir)] = $dir;
+            }
+        }
+        ksort($dirs);
+        return $dirs;
+    }
+
+    /** @return list<FeatureModule> the Module.php of each feature folder */
     public static function featureModules(): array
     {
-        $files = glob(__DIR__ . '/Features/*/Module.php') ?: [];
-        sort($files);
         $modules = [];
-        foreach ($files as $file) {
-            $name = basename(dirname($file));
-            if (str_starts_with($name, '_')) {
+        foreach (self::featureDirs() as $name => $dir) {
+            if (!is_file("$dir/Module.php")) {
                 continue;
             }
             $class = "Ancc\\Features\\{$name}\\Module";

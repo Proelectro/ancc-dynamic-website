@@ -27,9 +27,9 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4" # same as Apache on the IITD server
-          extensions: pdo_mysql, curl, mbstring
+          extensions: pdo_mysql, curl
       - run: composer install --no-interaction --no-progress
-      - run: find src bin public tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - run: composer lint
       - run: vendor/bin/phpunit
         env:
           ANCC_DB_HOST: 127.0.0.1

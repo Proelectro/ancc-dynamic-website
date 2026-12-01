@@ -22,4 +22,6 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
+  // Feature modules export a plain config object, not components.
+  { files: ["src/features/*/module.tsx"], rules: { "react-refresh/only-export-components": "off" } },
 );

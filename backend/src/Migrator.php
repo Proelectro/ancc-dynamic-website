@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Ancc;
 
-use RuntimeException;
-
 /**
  * Applies migrations/*.sql in file-name order and records them in `schema_migrations`.
- * Name new files with a timestamp, e.g. 20261126_1430_events_create.sql, so two branches never pick
- * the same name (001_… is the original core schema). Migrations only move forward: to change the
- * schema, add a new file; never edit one that has been merged.
+ * Naming and rules for new files: CONTRIBUTING.md, "Database changes".
  */
 final class Migrator
 {
@@ -22,7 +18,6 @@ final class Migrator
     public function migrate(?callable $log = null): array
     {
         $log ??= static fn (string $m) => null;
-        $this->guardAgainstOldSchema();
         $this->db->pdo()->exec('CREATE TABLE IF NOT EXISTS schema_migrations (
             name VARCHAR(255) NOT NULL PRIMARY KEY,
             applied_at DATETIME(6) NOT NULL
@@ -51,7 +46,7 @@ final class Migrator
         return $applied;
     }
 
-    /** Drops every table in the database. Only for tests and resetting a preview. */
+    /** Drops every table in the database (tests, and restoring a backup). */
     public function dropAll(): void
     {
         $tables = $this->db->run('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN);
@@ -62,18 +57,6 @@ final class Migrator
         $this->db->pdo()->exec('SET FOREIGN_KEY_CHECKS = 1');
     }
 
-    /** The first (Python) version used Alembic. Refuse to mix the two schemas silently. */
-    private function guardAgainstOldSchema(): void
-    {
-        $old = $this->db->scalar("SELECT COUNT(*) FROM information_schema.tables
-            WHERE table_schema = DATABASE() AND table_name = 'alembic_version'");
-        if ((int) $old > 0) {
-            throw new RuntimeException(
-                'Found tables from the old Python version (alembic_version). They only hold preview data. '
-                . 'Reset the database to start fresh (deploy/iitd/deploy.sh reset-db, or php bin/migrate.php --reset).'
-            );
-        }
-    }
 
     /** @return list<string> */
     private static function statements(string $sql): array

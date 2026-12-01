@@ -1,40 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { adminApi, authApi, userApi, type UserFilters } from "@/api/endpoints";
+import { adminApi, authApi, siteApi, userApi, type UserFilters } from "@/api/endpoints";
+import type { User } from "@/api/types";
 
 export const queryKeys = {
-  config: ["auth", "config"] as const,
-  me: ["auth", "me"] as const,
-  dashboard: ["dashboard"] as const,
+  config: ["config"] as const,
+  me: ["me"] as const,
   adminUsers: (f: UserFilters) => ["admin", "users", f] as const,
   adminUser: (id: string) => ["admin", "user", id] as const,
 };
 
-export function useAuthConfig() {
-  return useQuery({ queryKey: queryKeys.config, queryFn: authApi.config, staleTime: Infinity });
+export function useSiteConfig() {
+  return useQuery({ queryKey: queryKeys.config, queryFn: siteApi.config, staleTime: Infinity });
 }
 
 /** The logged-in user, or null. Never throws for "not logged in". */
 export function useMe() {
   return useQuery({
     queryKey: queryKeys.me,
-    queryFn: () => authApi.me().catch(() => null),
+    queryFn: () => userApi.me().catch(() => null),
     staleTime: 60_000,
   });
-}
-
-export function useDashboard() {
-  return useQuery({ queryKey: queryKeys.dashboard, queryFn: userApi.dashboard });
 }
 
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: userApi.updateMe,
-    onSuccess: (user) => {
-      qc.setQueryData(queryKeys.me, user);
-      qc.invalidateQueries({ queryKey: queryKeys.dashboard });
-    },
+    onSuccess: (user) => qc.setQueryData(queryKeys.me, user),
   });
 }
 
@@ -48,7 +41,7 @@ export function useLogout() {
     await authApi.logout().catch(() => undefined);
     goTo("/");
     qc.setQueryData(queryKeys.me, null);
-    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "config" && q.queryKey[0] !== "me" });
   };
 }
 
@@ -60,24 +53,18 @@ export function useAdminUser(id: string) {
   return useQuery({ queryKey: queryKeys.adminUser(id), queryFn: () => adminApi.user(id) });
 }
 
-export function useSetRoles(id: string) {
+/** After an admin change: put the new user in the cache and refetch user lists. */
+function useAdminUserMutation<T>(id: string, mutationFn: (arg: T) => Promise<User>) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (roles: string[]) => adminApi.setRoles(id, roles),
-    onSuccess: (u) => {
+    mutationFn,
+    onSuccess: (u: User) => {
       qc.setQueryData(queryKeys.adminUser(id), u);
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
     },
   });
 }
 
-export function useAdminUpdateUser(id: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (body: { is_active?: boolean; bank_details_on_file?: boolean }) => adminApi.update(id, body),
-    onSuccess: (u) => {
-      qc.setQueryData(queryKeys.adminUser(id), u);
-      qc.invalidateQueries({ queryKey: ["admin", "users"] });
-    },
-  });
-}
+export const useSetRoles = (id: string) => useAdminUserMutation(id, (roles: string[]) => adminApi.setRoles(id, roles));
+export const useSetActive = (id: string) =>
+  useAdminUserMutation(id, (active: boolean) => adminApi.setActive(id, active));

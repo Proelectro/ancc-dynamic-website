@@ -1,9 +1,7 @@
 import { LayoutDashboard, User as UserIcon, Users } from "lucide-react";
-import type { ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { Navbar } from "@/components/layout/Navbar";
-import { Badge } from "@/components/ui";
 import { adminNav, memberNav, type SideNavItem } from "@/features/registry";
 import { cn } from "@/lib/utils";
 
@@ -53,11 +51,6 @@ function SideNav({ items, title }: { items: SideNavItem[]; title: string }) {
           >
             {i.icon}
             <span>{i.label}</span>
-            {i.soon && (
-              <Badge className="ml-auto hidden lg:inline-flex" tone="neutral">
-                soon
-              </Badge>
-            )}
           </NavLink>
         ))}
       </nav>
@@ -65,15 +58,14 @@ function SideNav({ items, title }: { items: SideNavItem[]; title: string }) {
   );
 }
 
-// Core menu items plus the features' (src/features/*/module.tsx). Built when rendering, not when this
-// file loads, because feature pages import this file (for PageHeader) while the registry is loading.
-const dashItems = (): SideNavItem[] => [
+// Core menu items plus the features' (src/features/*/module.tsx).
+const DASH_ITEMS: SideNavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={16} />, order: 0, end: true },
   ...memberNav,
   { to: "/profile", label: "Profile", icon: <UserIcon size={16} />, order: 1000 },
 ];
 
-const adminItems = (): SideNavItem[] => [
+const ADMIN_ITEMS: SideNavItem[] = [
   { to: "/admin/users", label: "Users & roles", icon: <Users size={16} />, order: 0 },
   ...adminNav,
 ];
@@ -92,17 +84,5 @@ function ShellLayout({ items, title }: { items: SideNavItem[]; title: string }) 
   );
 }
 
-export const DashboardLayout = () => <ShellLayout items={dashItems()} title="Member" />;
-export const AdminLayout = () => <ShellLayout items={adminItems()} title="Admin" />;
-
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
+export const DashboardLayout = () => <ShellLayout items={DASH_ITEMS} title="Member" />;
+export const AdminLayout = () => <ShellLayout items={ADMIN_ITEMS} title="Admin" />;

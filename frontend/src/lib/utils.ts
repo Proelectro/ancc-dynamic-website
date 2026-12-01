@@ -5,6 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export const firstName = (name: string) => name.split(/\s+/)[0] ?? name;
+
 export function initials(name: string) {
   return name
     .split(/\s+/)

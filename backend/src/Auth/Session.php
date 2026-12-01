@@ -13,7 +13,7 @@ use Ancc\Users;
 
 /**
  * Login sessions: a short-lived signed access token (JWT) and a long-lived opaque refresh token
- * stored hashed in the database. Both travel in HttpOnly cookies scoped to BASE_PATH.
+ * stored hashed in the database, both in HttpOnly cookies scoped to BASE_PATH; plus the OAuth `state` cookie.
  */
 final class Session
 {
@@ -60,13 +60,16 @@ final class Session
             'exp' => time() + 60 * $this->config->int('ACCESS_TOKEN_MINUTES'),
         ], $this->config->str('JWT_SECRET'));
 
-        [$accessPath, $refreshPath] = $this->paths();
+        [$accessPath, $authPath] = $this->paths();
         $response->cookie(self::ACCESS_COOKIE, $access, $this->cookieOptions($accessPath, 60 * $this->config->int('ACCESS_TOKEN_MINUTES')));
-        $response->cookie(self::REFRESH_COOKIE, $raw, $this->cookieOptions($refreshPath, 86400 * $this->config->int('REFRESH_TOKEN_DAYS')));
+        $response->cookie(self::REFRESH_COOKIE, $raw, $this->cookieOptions($authPath, 86400 * $this->config->int('REFRESH_TOKEN_DAYS')));
     }
 
-    /** Revokes the presented refresh token and issues a new pair. Returns the user, or null if invalid. */
-    public function rotate(string $raw, Request $request, Response $response): ?array
+    /**
+     * Uses up a refresh token: revokes it and returns its user, so the caller can start() a new session.
+     * Returns null if the token is unknown, already used, expired, or its user is deactivated.
+     */
+    public function redeem(string $raw): ?array
     {
         $row = $this->db->one('SELECT * FROM refresh_tokens WHERE token_hash = ?', [hash('sha256', $raw)]);
         if ($row === null || $row['revoked_at'] !== null || $row['expires_at'] <= Db::now()) {
@@ -77,7 +80,6 @@ final class Session
             return null;
         }
         $this->db->run('UPDATE refresh_tokens SET revoked_at = ? WHERE id = ?', [Db::now(), $row['id']]);
-        $this->start($user, $request, $response);
         return $user;
     }
 
@@ -94,12 +96,38 @@ final class Session
 
     public function clear(Response $response): void
     {
-        [$accessPath, $refreshPath] = $this->paths();
+        [$accessPath, $authPath] = $this->paths();
         $response->cookie(self::ACCESS_COOKIE, '', $this->cookieOptions($accessPath, -3600));
-        $response->cookie(self::REFRESH_COOKIE, '', $this->cookieOptions($refreshPath, -3600));
+        $response->cookie(self::REFRESH_COOKIE, '', $this->cookieOptions($authPath, -3600));
     }
 
-    /** @return array{0: string, 1: string} access cookie path, refresh cookie path */
+    /** Starts an OAuth login: returns a random `state` and sets a signed 10-minute cookie that remembers it. */
+    public function beginOAuth(Response $response): string
+    {
+        $state = bin2hex(random_bytes(16));
+        $signed = Jwt::encode(['state' => $state, 'type' => 'state', 'exp' => time() + 600], $this->config->str('JWT_SECRET'));
+        $response->cookie(self::STATE_COOKIE, $signed, $this->cookieOptions($this->paths()[1], 600));
+        return $state;
+    }
+
+    /** True if the callback's ?state matches the cookie set by beginOAuth(). */
+    public function oauthStateMatches(Request $request): bool
+    {
+        $state = $request->query['state'] ?? '';
+        $cookie = $request->cookie(self::STATE_COOKIE);
+        if ($cookie === null || $state === '') {
+            return false;
+        }
+        $payload = Jwt::decode($cookie, $this->config->str('JWT_SECRET'), 'state');
+        return $payload !== null && hash_equals((string) ($payload['state'] ?? ''), $state);
+    }
+
+    public function endOAuth(Response $response): void
+    {
+        $response->cookie(self::STATE_COOKIE, '', $this->cookieOptions($this->paths()[1], -3600));
+    }
+
+    /** @return array{0: string, 1: string} the access cookie's path, and the path of the auth endpoints (refresh and OAuth state cookies) */
     private function paths(): array
     {
         $base = $this->config->str('BASE_PATH');
@@ -107,7 +135,7 @@ final class Session
     }
 
     /** @return array<string, mixed> */
-    public function cookieOptions(string $path, int $maxAge): array
+    private function cookieOptions(string $path, int $maxAge): array
     {
         return [
             'expires' => time() + $maxAge,
@@ -116,22 +144,5 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ];
-    }
-
-    /** OAuth `state`: a random value plus a signed, 10-minute cookie holding it. @return array{0: string, 1: string} */
-    public function newState(): array
-    {
-        $state = bin2hex(random_bytes(16));
-        $signed = Jwt::encode(['state' => $state, 'type' => 'state', 'exp' => time() + 600], $this->config->str('JWT_SECRET'));
-        return [$state, $signed];
-    }
-
-    public function stateMatches(?string $signedCookie, ?string $state): bool
-    {
-        if ($signedCookie === null || $state === null || $state === '') {
-            return false;
-        }
-        $payload = Jwt::decode($signedCookie, $this->config->str('JWT_SECRET'), 'state');
-        return $payload !== null && hash_equals((string) ($payload['state'] ?? ''), $state);
     }
 }
