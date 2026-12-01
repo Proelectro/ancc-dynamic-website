@@ -1,9 +1,7 @@
-// Alumni outreach (GitHub issue #8). Everything for this feature stays in this folder.
-import { defineFeature } from "@/features/define";
-import { ComingSoonPage } from "@/pages/public/ErrorPages";
+import { ComingSoonPage } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "alumni",
+export default {
   publicRoutes: [
     {
       path: "/alumni",
@@ -11,4 +9,4 @@ export default defineFeature({
     },
   ],
   topNav: [{ to: "/alumni", label: "Alumni", order: 50 }],
-});
+} satisfies FeatureModule;

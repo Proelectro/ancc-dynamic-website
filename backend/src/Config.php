@@ -7,8 +7,8 @@ namespace Ancc;
 use RuntimeException;
 
 /**
- * App settings. Loaded from a PHP file that returns an array (see config.example.php).
- * Environment variables named ANCC_<KEY> override file values, which is handy for tests.
+ * App settings, from a PHP file that returns an array (see config.example.php): the file passed in,
+ * else $ANCC_CONFIG, else backend/config.php. Environment variables named ANCC_<KEY> override its values.
  */
 final class Config
 {
@@ -16,8 +16,8 @@ final class Config
 
     /** @var array<string, mixed> */
     private const DEFAULTS = [
-        // development = your machine, staging = the server before IITD login is live,
-        // production = the real site (IITD login only).
+        // development = your machine, staging = the server while the app is at /new/,
+        // production = the domain root (IITD login only), test = PHPUnit.
         'ENV' => 'development',
         'AUTH_MODE' => 'dev', // dev | iitd
 
@@ -57,7 +57,7 @@ final class Config
     public static function load(?string $file = null, array $overrides = []): self
     {
         $values = self::DEFAULTS;
-        $file ??= getenv('ANCC_CONFIG') ?: (defined('ANCC_CONFIG') ? ANCC_CONFIG : dirname(__DIR__) . '/config.php');
+        $file ??= getenv('ANCC_CONFIG') ?: dirname(__DIR__) . '/config.php';
         if (is_file($file)) {
             $fromFile = require $file;
             if (!is_array($fromFile)) {
@@ -74,9 +74,7 @@ final class Config
         $values = array_merge($values, $overrides);
 
         // Normalise types (env vars are strings).
-        foreach (['COOKIE_SECURE'] as $k) {
-            $values[$k] = filter_var($values[$k], FILTER_VALIDATE_BOOLEAN);
-        }
+        $values['COOKIE_SECURE'] = filter_var($values['COOKIE_SECURE'], FILTER_VALIDATE_BOOLEAN);
         foreach (['DB_PORT', 'ACCESS_TOKEN_MINUTES', 'REFRESH_TOKEN_DAYS'] as $k) {
             $values[$k] = (int) $values[$k];
         }

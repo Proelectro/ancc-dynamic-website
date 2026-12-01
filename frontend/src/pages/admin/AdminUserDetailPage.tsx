@@ -4,19 +4,18 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { errorMessage } from "@/api/client";
-import { Badge, Button, Card, CardHeader, Spinner } from "@/components/ui";
-import { useAdminUpdateUser, useAdminUser, useMe, useSetRoles } from "@/hooks/queries";
-import { PageHeader } from "@/layouts/Layouts";
-import { GRANTABLE_ROLES, ROLE_HELP, ROLE_LABELS, hasRole } from "@/lib/roles";
-import { cn, formatIST } from "@/lib/utils";
-import { ComingSoon } from "@/pages/public/ErrorPages";
+import { RolePicker, UserDetails } from "@/components/users";
+import { Badge, Button, Card, CardHeader, PageHeader, Spinner } from "@/components/ui";
+import { useAdminUser, useMe, useSetActive, useSetRoles } from "@/hooks/queries";
+import { hasRole } from "@/lib/roles";
+import { formatIST } from "@/lib/utils";
 
 export function AdminUserDetailPage() {
   const { id = "" } = useParams();
   const { data: me } = useMe();
   const { data: user, isLoading } = useAdminUser(id);
   const setRoles = useSetRoles(id);
-  const updateUser = useAdminUpdateUser(id);
+  const setActive = useSetActive(id);
   const [roles, setLocalRoles] = useState<string[]>([]);
   const canManage = hasRole(me?.roles, "super_admin");
 
@@ -26,6 +25,7 @@ export function AdminUserDetailPage() {
 
   if (isLoading || !user) return <Spinner />;
   const dirty = [...roles].sort().join() !== [...user.roles].sort().join();
+  const onError = (e: unknown) => toast.error(errorMessage(e));
 
   return (
     <div>
@@ -34,34 +34,14 @@ export function AdminUserDetailPage() {
       </Link>
       <PageHeader
         title={user.name}
-        subtitle={
-          <span className="font-mono">
-            {user.kerberos_id} · last login {formatIST(user.last_login_at)}
-          </span>
-        }
+        subtitle={<span className="font-mono">last login {formatIST(user.last_login_at)}</span>}
         action={!user.is_active && <Badge tone="danger">Deactivated</Badge>}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Profile" />
-          <dl className="grid gap-3 p-5 text-sm sm:grid-cols-2">
-            {[
-              ["Department", user.department],
-              ["Year", user.year_of_study ? `Year ${user.year_of_study}` : null],
-              ["Hostel", user.hostel],
-              ["Phone", user.phone],
-              ["IITD email", user.iitd_email],
-              ["Alt. email", user.alt_email],
-              ["Codeforces", user.codeforces],
-              ["CodeChef", user.codechef],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-xs text-muted">{k}</dt>
-                <dd className="truncate">{v ?? "—"}</dd>
-              </div>
-            ))}
-          </dl>
+          <UserDetails user={user} className="p-5 sm:grid-cols-2" />
         </Card>
 
         <Card>
@@ -71,41 +51,12 @@ export function AdminUserDetailPage() {
             action={!canManage && <span className="text-xs text-muted">Only super admins can change roles</span>}
           />
           <div className="space-y-2 p-5">
-            {GRANTABLE_ROLES.map((r) => {
-              const on = roles.includes(r);
-              return (
-                <label
-                  key={r}
-                  className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3",
-                    on && "border-accent/50 bg-accent-soft/50",
-                    !canManage && "cursor-default opacity-70",
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 accent-[var(--accent)]"
-                    checked={on}
-                    disabled={!canManage}
-                    onChange={() => setLocalRoles((cur) => (on ? cur.filter((x) => x !== r) : [...cur, r]))}
-                  />
-                  <span>
-                    <span className="block text-sm font-medium">{ROLE_LABELS[r]}</span>
-                    <span className="block text-xs text-muted">{ROLE_HELP[r]}</span>
-                  </span>
-                </label>
-              );
-            })}
+            <RolePicker value={roles} onChange={setLocalRoles} disabled={!canManage} />
             {canManage && (
               <div className="flex justify-end pt-2">
                 <Button
                   disabled={!dirty || setRoles.isPending}
-                  onClick={() =>
-                    setRoles.mutate(roles, {
-                      onSuccess: () => toast.success("Roles updated"),
-                      onError: (e) => toast.error(errorMessage(e)),
-                    })
-                  }
+                  onClick={() => setRoles.mutate(roles, { onSuccess: () => toast.success("Roles updated"), onError })}
                 >
                   Save roles
                 </Button>
@@ -113,14 +64,6 @@ export function AdminUserDetailPage() {
             )}
           </div>
         </Card>
-
-        <div className="lg:col-span-2">
-          <ComingSoon
-            title="Prizes, reimbursements and ICPC team"
-            phase="coming soon"
-            what="See this student's prizes, reimbursements and ICPC team here."
-          />
-        </div>
 
         {canManage && me?.id !== user.id && (
           <Card className="lg:col-span-2">
@@ -133,16 +76,13 @@ export function AdminUserDetailPage() {
               </p>
               <Button
                 variant={user.is_active ? "danger" : "secondary"}
-                disabled={updateUser.isPending}
+                disabled={setActive.isPending}
                 onClick={() => {
                   if (user.is_active && !confirm(`Deactivate ${user.name}?`)) return;
-                  updateUser.mutate(
-                    { is_active: !user.is_active },
-                    {
-                      onSuccess: (u) => toast.success(u.is_active ? "User reactivated" : "User deactivated"),
-                      onError: (e) => toast.error(errorMessage(e)),
-                    },
-                  );
+                  setActive.mutate(!user.is_active, {
+                    onSuccess: (u) => toast.success(u.is_active ? "User reactivated" : "User deactivated"),
+                    onError,
+                  });
                 }}
               >
                 {user.is_active ? "Deactivate" : "Reactivate"}

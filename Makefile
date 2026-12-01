@@ -1,4 +1,4 @@
-.PHONY: install dev backend frontend migrate seed test lint deploy
+.PHONY: install dev backend frontend migrate seed test lint
 
 install:
 	cd backend && composer install
@@ -25,8 +25,5 @@ test:
 	cd backend && (test -x vendor/bin/phpunit && vendor/bin/phpunit || phpunit)
 
 lint:
-	cd backend && find src bin public tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && echo "PHP syntax OK"
+	cd backend && composer lint
 	cd frontend && npm run lint && npm run typecheck
-
-deploy:
-	deploy/iitd/deploy.sh

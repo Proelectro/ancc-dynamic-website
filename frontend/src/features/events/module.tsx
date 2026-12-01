@@ -1,12 +1,9 @@
-// Event highlights (GitHub issue #4): past and upcoming events with write-ups, results, Google Drive
-// photos and a link to wherever registration happens. Everything for this feature stays in this folder.
 import { CalendarDays } from "lucide-react";
 
-import { defineFeature } from "@/features/define";
-import { ComingSoonPage } from "@/pages/public/ErrorPages";
+import { ComingSoonPage } from "@/components/ComingSoon";
+import type { FeatureModule } from "@/features/registry";
 
-export default defineFeature({
-  id: "events",
+export default {
   publicRoutes: [
     {
       path: "/events",
@@ -25,5 +22,5 @@ export default defineFeature({
     },
   ],
   topNav: [{ to: "/events", label: "Events", order: 10 }],
-  adminNav: [{ to: "/admin/events", label: "Events", icon: <CalendarDays size={16} />, order: 10, soon: true }],
-});
+  adminNav: [{ to: "/admin/events", label: "Events", icon: <CalendarDays size={16} />, order: 10 }],
+} satisfies FeatureModule;

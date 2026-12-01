@@ -2,10 +2,10 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { Badge, Button, Card, Input, Select, Skeleton } from "@/components/ui";
-import { useAdminUsers, useAuthConfig } from "@/hooks/queries";
-import { PageHeader } from "@/layouts/Layouts";
-import { GRANTABLE_ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
+import { RoleBadges } from "@/components/users";
+import { Badge, Button, Card, Input, PageHeader, Select, Skeleton } from "@/components/ui";
+import { useAdminUsers, useSiteConfig } from "@/hooks/queries";
+import { GRANTABLE_ROLES, roleLabel } from "@/lib/roles";
 
 export function AdminUsersPage() {
   // Filters live in the URL so a filtered view can be bookmarked or shared.
@@ -33,7 +33,7 @@ export function AdminUsersPage() {
     setParams(next, { replace: true });
   }
 
-  const { data: config } = useAuthConfig();
+  const { data: config } = useSiteConfig();
   const { data, isLoading, isFetching } = useAdminUsers({ q, hostel, role, page });
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
 
@@ -67,7 +67,7 @@ export function AdminUsersPage() {
           <option value="member">Members only</option>
           {GRANTABLE_ROLES.map((r) => (
             <option key={r} value={r}>
-              {ROLE_LABELS[r]}
+              {roleLabel(r)}
             </option>
           ))}
         </Select>
@@ -105,17 +105,7 @@ export function AdminUsersPage() {
                   <td className="px-4 py-3 font-mono text-xs">{u.kerberos_id}</td>
                   <td className="px-4 py-3">{u.hostel ?? <span className="text-muted">—</span>}</td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1">
-                      {u.roles.length === 0 ? (
-                        <Badge>Member</Badge>
-                      ) : (
-                        u.roles.map((r) => (
-                          <Badge key={r} tone="accent">
-                            {ROLE_LABELS[r as Role] ?? r}
-                          </Badge>
-                        ))
-                      )}
-                    </div>
+                    <RoleBadges roles={u.roles} />
                   </td>
                   <td className="px-4 py-3">
                     {u.is_active ? <Badge>Active</Badge> : <Badge tone="danger">Deactivated</Badge>}

@@ -9,12 +9,13 @@ use Ancc\Config;
 
 final class AuthTest extends ApiTestCase
 {
-    public function testConfigReportsDevMode(): void
+    public function testConfigReportsDevModeAndDevUsers(): void
     {
-        $r = $this->client->request('GET', '/api/v1/auth/config');
+        $r = $this->client->request('GET', '/api/v1/config');
         $this->assertSame(200, $r->status);
-        $this->assertSame('dev', $r->data()['mode']);
+        $this->assertSame('dev', $r->data()['auth_mode']);
         $this->assertContains('Girnar', $r->data()['hostels']);
+        $this->assertContains('cs1230007', array_column($r->data()['dev_users'], 'kerberos_id'));
     }
 
     public function testDevLoginCreatesUserAndSetsCookies(): void
@@ -23,11 +24,11 @@ final class AuthTest extends ApiTestCase
         $this->assertSame('cs1220123', $me['kerberos_id']);
         $this->assertSame('Computer Science and Engineering', $me['department']);
         $this->assertSame([], $me['roles']);
-        $this->assertFalse($me['profile_complete']);
+        $this->assertSame(['phone', 'hostel'], $me['profile_missing']);
         $this->assertArrayHasKey('ancc_access', $this->client->cookies);
         $this->assertArrayHasKey('ancc_refresh', $this->client->cookies);
 
-        $r = $this->client->request('GET', '/api/v1/auth/me');
+        $r = $this->client->request('GET', '/api/v1/users/me');
         $this->assertSame(200, $r->status);
         $this->assertSame('Test Student', $r->data()['name']);
     }
@@ -53,14 +54,14 @@ final class AuthTest extends ApiTestCase
 
     public function testMeRequiresLogin(): void
     {
-        $this->assertSame(401, $this->client->request('GET', '/api/v1/auth/me')->status);
+        $this->assertSame(401, $this->client->request('GET', '/api/v1/users/me')->status);
     }
 
     public function testTamperedAccessTokenIsRejected(): void
     {
         $this->client->login('cs1220123');
         $this->client->cookies['ancc_access'] .= 'x';
-        $this->assertSame(401, $this->client->request('GET', '/api/v1/auth/me')->status);
+        $this->assertSame(401, $this->client->request('GET', '/api/v1/users/me')->status);
     }
 
     public function testRefreshRotatesAndOldTokenIsRevoked(): void
@@ -83,7 +84,7 @@ final class AuthTest extends ApiTestCase
         $refresh = $this->client->cookies['ancc_refresh'];
         $r = $this->client->request('POST', '/api/v1/auth/logout');
         $this->assertSame(204, $r->status);
-        $this->assertSame(401, $this->client->request('GET', '/api/v1/auth/me')->status);
+        $this->assertSame(401, $this->client->request('GET', '/api/v1/users/me')->status);
         // The refresh token is revoked on the server too.
         $this->client->cookies = ['ancc_refresh' => $refresh];
         $this->assertSame(401, $this->client->request('POST', '/api/v1/auth/refresh')->status);
@@ -120,11 +121,14 @@ final class AuthTest extends ApiTestCase
         $r = $client->request('POST', '/api/v1/auth/dev-login', ['kerberos_id' => 'cs1220123']);
         $this->assertSame(404, $r->status);
 
+        $this->assertSame([], $client->request('GET', '/api/v1/config')->data()['dev_users']);
+
         $r = $client->request('GET', '/api/v1/auth/login');
         $this->assertSame(302, $r->status);
         $this->assertStringStartsWith('https://oauth2.iitd.ac.in/authorize.php?', $r->headers['Location']);
         $this->assertStringContainsString('state=', $r->headers['Location']);
         $this->assertArrayHasKey('ancc_oauth_state', $client->cookies);
+        $this->assertSame('/api/v1/auth', $r->cookies[0]['options']['path']);
     }
 
     public function testCallbackRejectsForgedState(): void
@@ -147,6 +151,6 @@ final class AuthTest extends ApiTestCase
     public function testUnknownRouteAndMethod(): void
     {
         $this->assertSame(404, $this->client->request('GET', '/api/v1/nope')->status);
-        $this->assertSame(405, $this->client->request('DELETE', '/api/v1/auth/me')->status);
+        $this->assertSame(405, $this->client->request('DELETE', '/api/v1/users/me')->status);
     }
 }
