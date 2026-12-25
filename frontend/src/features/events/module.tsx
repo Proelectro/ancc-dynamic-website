@@ -1,25 +1,25 @@
 import { CalendarDays } from "lucide-react";
+import type { ReactNode } from "react";
 
-import { ComingSoonPage } from "@/components/ComingSoon";
+import { RequireRole } from "@/components/auth/guards";
 import type { FeatureModule } from "@/features/registry";
+
+import { AdminEventEditPage } from "./pages/AdminEventEditPage";
+import { AdminEventsPage } from "./pages/AdminEventsPage";
+import { EventDetailPage } from "./pages/EventDetailPage";
+import { EventsPage } from "./pages/EventsPage";
+
+const coordinators = (page: ReactNode) => <RequireRole roles={["coordinator"]}>{page}</RequireRole>;
 
 export default {
   publicRoutes: [
-    {
-      path: "/events",
-      element: (
-        <ComingSoonPage
-          title="Events"
-          what="Highlights from our contests and workshops: write-ups, results and photos, with a link to wherever registration happens."
-        />
-      ),
-    },
+    { path: "/events", element: <EventsPage /> },
+    { path: "/events/:slug", element: <EventDetailPage /> },
   ],
   adminRoutes: [
-    {
-      path: "/admin/events",
-      element: <ComingSoonPage title="Event highlights" what="Add write-ups, results and photo albums for events." />,
-    },
+    { path: "/admin/events", element: coordinators(<AdminEventsPage />) },
+    { path: "/admin/events/new", element: coordinators(<AdminEventEditPage />) },
+    { path: "/admin/events/:id", element: coordinators(<AdminEventEditPage />) },
   ],
   topNav: [{ to: "/events", label: "Events", order: 10 }],
   adminNav: [{ to: "/admin/events", label: "Events", icon: <CalendarDays size={16} />, order: 10 }],
