@@ -1,0 +1,533 @@
+[
+  {
+    "title": "Scratch It Off 2026",
+    "type": "contest",
+    "starts_at": "2026-10-11T14:00+05:30",
+    "venue": "LH 108",
+    "description": "A freshers-only event with ACES-ACM, IIT Delhi, where creativity meets logic. Participants take on two block-based challenges: drawing logos with code and navigating tricky mazes with Blockly. No coding experience needed."
+  },
+  {
+    "title": "ICPC Prelims 2026",
+    "type": "contest",
+    "starts_at": "2026-10-03T13:00+05:30",
+    "ends_at": "2026-10-03T17:00+05:30",
+    "description": "The online preliminary round of the ICPC Asia regionals."
+  },
+  {
+    "title": "Lockout 2026",
+    "type": "contest",
+    "starts_at": "2026-03-11T17:15+05:30",
+    "ends_at": "2026-03-11T20:00+05:30",
+    "description": "A fast-paced programming contest: preliminary round, then 1v1 knockouts where only the first to solve each problem scores.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/7096486a0f353c2727cbf0ed965c04dc4181ea68"
+      }
+    ]
+  },
+  {
+    "title": "ICPC-de-Tryst 2026",
+    "type": "contest",
+    "starts_at": "2026-03-01T14:00+05:30",
+    "ends_at": "2026-03-01T18:00+05:30",
+    "description": "A team contest in ICPC format, held as part of Tryst: three people share one problem set.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/blog/ok12"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/f8ab858a73f3627f85787c828e7ba84d12495ce9"
+      }
+    ]
+  },
+  {
+    "title": "QuantDecoded 2026",
+    "type": "contest",
+    "starts_at": "2026-02-28T16:00+05:30",
+    "description": "A contest mixing quantitative aptitude with coding, with an emphasis on probability, logic and mathematical intuition.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contests/675389"
+      }
+    ]
+  },
+  {
+    "title": "CodeMod 2026",
+    "type": "contest",
+    "starts_at": "2026-02-28T14:00+05:30",
+    "ends_at": "2026-02-28T16:00+05:30",
+    "description": "A math-heavy problem set that needs only light coding, bridging algorithmic logic and modular arithmetic.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://drive.google.com/file/d/1MYHs3R5VrsgOMu3Y6bVbNf07DPiO_xoV/view?usp=sharing"
+      },
+      {
+        "kind": "contest",
+        "label": "Problems",
+        "url": "https://drive.google.com/file/d/1kwsVkKYdKD_m5uxwjfLoaz5o1FjmVcH2/view?usp=sharing"
+      }
+    ]
+  },
+  {
+    "title": "CodeFreshers 2026",
+    "type": "contest",
+    "starts_at": "2026-01-09T17:45+05:30",
+    "ends_at": "2026-01-09T20:00+05:30",
+    "description": "A beginner-friendly contest that gives new entrants a smooth introduction to competitive programming.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/17603"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/663209"
+      }
+    ]
+  },
+  {
+    "title": "CodeDecode 3.0",
+    "type": "contest",
+    "starts_at": "2025-10-14T17:30+05:30",
+    "ends_at": "2025-10-14T19:30+05:30",
+    "description": "A black-box debugging contest where participants reverse-engineer a hidden problem by probing inputs and outputs.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://drive.google.com/file/d/1zF0OIYw4s6YYyXFtDiSSg61OpvT3Kk0j/view?usp=sharing"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/cabcaed797127df758be64d7b45f53eb5b5f2945"
+      }
+    ]
+  },
+  {
+    "title": "CodeMod 2025",
+    "type": "contest",
+    "starts_at": "2025-09-23T15:00+05:30",
+    "ends_at": "2025-09-23T17:00+05:30",
+    "description": "A math-heavy problem set that needs only light coding, bridging algorithmic logic and modular arithmetic.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://drive.google.com/drive/folders/1rCoWB9Q153pUYswc_H1d6Wm3htLoHFGl"
+      }
+    ]
+  },
+  {
+    "title": "Intern Prep Mashup 2025",
+    "type": "contest",
+    "starts_at": "2025-07-05T00:00+05:30",
+    "ends_at": "2025-07-05T03:00+05:30",
+    "description": "Practice contest for students preparing for internship tests.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/369a3cfda851e805d8bf7482bd861adfdd30f623"
+      }
+    ]
+  },
+  {
+    "title": "CodeDecode 2.0",
+    "type": "contest",
+    "starts_at": "2025-03-23T15:50+05:30",
+    "ends_at": "2025-03-23T17:50+05:30",
+    "description": "A black-box debugging contest where participants reverse-engineer a hidden problem by probing inputs and outputs.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/0ede9be6dab9c8675aee3f32aa4dc93ec4aacbc1"
+      }
+    ]
+  },
+  {
+    "title": "ICPC-de-Tryst 2025",
+    "type": "contest",
+    "starts_at": "2025-03-12T19:30+05:30",
+    "ends_at": "2025-03-12T21:30+05:30",
+    "description": "A team contest in ICPC format, held as part of Tryst: three people share one problem set.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/blog/entry/140616"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/f37c2507d5b67a898433cb24cb90fd5f9fe1907b"
+      }
+    ]
+  },
+  {
+    "title": "QuantDecoded 2025",
+    "type": "contest",
+    "starts_at": "2025-03-12T12:30+05:30",
+    "ends_at": "2025-03-12T14:30+05:30",
+    "description": "A contest mixing quantitative aptitude with coding, with an emphasis on probability, logic and mathematical intuition.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/9f842042e3aebb87aa0e1c0cd31896719e2169ac"
+      }
+    ]
+  },
+  {
+    "title": "CodeMod 2024",
+    "type": "contest",
+    "starts_at": "2025-03-11T15:30+05:30",
+    "ends_at": "2025-03-11T17:30+05:30",
+    "description": "A math-heavy problem set that needs only light coding, bridging algorithmic logic and modular arithmetic.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://drive.google.com/drive/folders/1rCoWB9Q153pUYswc_H1d6Wm3htLoHFGl"
+      }
+    ]
+  },
+  {
+    "title": "Lockout Prelims 2025",
+    "type": "contest",
+    "starts_at": "2025-02-15T13:10+05:30",
+    "ends_at": "2025-02-15T15:10+05:30",
+    "description": "The preliminary round of Lockout, our 1v1 knockout programming contest.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/ae35362d4448b40a6eaa67ed3a0450dde009f1b1"
+      }
+    ]
+  },
+  {
+    "title": "CodeFreshers 2024 (December)",
+    "type": "contest",
+    "starts_at": "2024-12-17T15:30+05:30",
+    "ends_at": "2024-12-17T17:30+05:30",
+    "description": "A beginner-friendly contest that gives new entrants a smooth introduction to competitive programming.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/14951"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/0c25de60a208b9f000aa5423206893bbff80abaa"
+      }
+    ]
+  },
+  {
+    "title": "CodeDecode 2024",
+    "type": "contest",
+    "starts_at": "2024-10-19T15:30+05:30",
+    "ends_at": "2024-10-19T17:30+05:30",
+    "description": "A black-box debugging contest where participants reverse-engineer a hidden problem by probing inputs and outputs.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/contestInvitation/cc466135f781ca517279eeead344e548f343415d"
+      }
+    ]
+  },
+  {
+    "title": "Intern Prep Mashup 2",
+    "type": "contest",
+    "starts_at": "2024-07-14T22:00+05:30",
+    "ends_at": "2024-07-14T23:00+05:30",
+    "description": "Practice contest for students preparing for internship tests.",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/536161/virtual"
+      }
+    ]
+  },
+  {
+    "title": "Intern Prep Mashup",
+    "type": "contest",
+    "starts_at": "2024-07-02T20:05+05:30",
+    "ends_at": "2024-07-02T23:05+05:30",
+    "description": "Practice contest for students preparing for internship tests.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/13982"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/533057/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeFreshers 2024 (April)",
+    "type": "contest",
+    "starts_at": "2024-04-10T17:20+05:30",
+    "ends_at": "2024-04-10T19:20+05:30",
+    "description": "A beginner-friendly contest that gives new entrants a smooth introduction to competitive programming.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/13579"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/517119/virtual"
+      }
+    ]
+  },
+  {
+    "title": "Lockout Prelims 2024",
+    "type": "contest",
+    "starts_at": "2024-04-03T20:00+05:30",
+    "ends_at": "2024-04-03T22:00+05:30",
+    "description": "The preliminary round of Lockout, our 1v1 knockout programming contest.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/13478"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/508320/virtual"
+      }
+    ]
+  },
+  {
+    "title": "ICPC-de-Tryst 2024",
+    "type": "contest",
+    "starts_at": "2024-03-31T19:30+05:30",
+    "ends_at": "2024-04-01T00:00+05:30",
+    "description": "A team contest in ICPC format, held as part of Tryst: three people share one problem set.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/13483"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/514988/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania Blitz 2023-24",
+    "type": "contest",
+    "starts_at": "2024-02-07T17:24+05:30",
+    "ends_at": "2024-02-07T19:24+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/13042"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/503297/virtual"
+      }
+    ]
+  },
+  {
+    "title": "ICPC-de-Tryst 2023",
+    "type": "contest",
+    "starts_at": "2023-04-06T15:20+05:30",
+    "ends_at": "2023-04-06T18:30+05:30",
+    "description": "A team contest in ICPC format, held as part of Tryst: three people share one problem set.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/11141"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/430979/virtual"
+      }
+    ]
+  },
+  {
+    "title": "Lockout Prelims 2023",
+    "type": "contest",
+    "starts_at": "2023-04-01T20:15+05:30",
+    "ends_at": "2023-04-01T22:15+05:30",
+    "description": "The preliminary round of Lockout, our 1v1 knockout programming contest.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/11109"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/429934/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeFreshers 2023",
+    "type": "contest",
+    "starts_at": "2023-02-21T18:00+05:30",
+    "ends_at": "2023-02-21T21:00+05:30",
+    "description": "A beginner-friendly contest that gives new entrants a smooth introduction to competitive programming.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/11057"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/428773/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania Blitz 2.0",
+    "type": "contest",
+    "starts_at": "2022-09-10T21:00+05:30",
+    "ends_at": "2022-09-11T00:00+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/9955"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/398310/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania Armageddon",
+    "type": "contest",
+    "starts_at": "2022-02-06T09:00+05:30",
+    "ends_at": "2022-02-06T12:30+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/8959"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/367718/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeFreshers 2022",
+    "type": "contest",
+    "starts_at": "2022-01-28T19:00+05:30",
+    "ends_at": "2022-01-28T21:00+05:30",
+    "description": "A beginner-friendly contest that gives new entrants a smooth introduction to competitive programming.",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/8924"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/366383/virtual"
+      }
+    ]
+  },
+  {
+    "title": "SoCP Mid-Season Contest",
+    "type": "contest",
+    "starts_at": "2021-07-21T14:00+05:30",
+    "ends_at": "2021-07-21T18:00+05:30",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/337495/virtual"
+      }
+    ]
+  },
+  {
+    "title": "Summer of CP Kickstart Assignment",
+    "type": "contest",
+    "starts_at": "2021-07-17T19:00+05:30",
+    "ends_at": "2021-07-17T22:05+05:30",
+    "links": [
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/332976/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania-de-Bughouse 1.0",
+    "type": "contest",
+    "starts_at": "2021-05-02T15:10+05:30",
+    "ends_at": "2021-05-02T18:40+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/7571"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/326701/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania Classical 1.0",
+    "type": "contest",
+    "starts_at": "2021-01-23T13:00+05:30",
+    "ends_at": "2021-01-23T15:08+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/7124"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/313493/virtual"
+      }
+    ]
+  },
+  {
+    "title": "CodeMania Rapid 1.0",
+    "type": "contest",
+    "starts_at": "2020-07-18T15:00+05:30",
+    "ends_at": "2020-07-18T20:00+05:30",
+    "links": [
+      {
+        "kind": "editorial",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/blog/entry/6226"
+      },
+      {
+        "kind": "contest",
+        "label": "Practice on Codeforces",
+        "url": "https://codeforces.com/group/X2EKxNtqj8/contest/287807/virtual"
+      }
+    ]
+  }
+]
