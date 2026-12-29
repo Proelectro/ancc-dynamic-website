@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { adminNav, memberNav, type SideNavItem } from "@/features/registry";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { cn } from "@/lib/utils";
 
 function Footer() {
@@ -20,11 +21,29 @@ function Footer() {
   );
 }
 
+/** For keyboard users: jumps over the menus. Hidden until it has focus. */
+function SkipLink() {
+  return (
+    <a
+      href="#main"
+      className="sr-only z-40 rounded-lg bg-accent px-4 py-2 text-sm text-accent-fg focus:not-sr-only focus:fixed focus:left-4 focus:top-2"
+      onClick={(e) => {
+        e.preventDefault(); // keep #main out of the address
+        document.getElementById("main")?.focus();
+      }}
+    >
+      Skip to content
+    </a>
+  );
+}
+
 export function PublicLayout() {
+  useScrollToTop();
   return (
     <div className="flex min-h-screen flex-col">
+      <SkipLink />
       <Navbar />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
       <Footer />
@@ -71,12 +90,14 @@ const ADMIN_ITEMS: SideNavItem[] = [
 ];
 
 function ShellLayout({ items, title }: { items: SideNavItem[]; title: string }) {
+  useScrollToTop();
   return (
     <div className="flex min-h-screen flex-col">
+      <SkipLink />
       <Navbar />
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 lg:flex-row lg:py-8">
         <SideNav items={items} title={title} />
-        <main className="min-w-0 flex-1">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
           <Outlet />
         </main>
       </div>
