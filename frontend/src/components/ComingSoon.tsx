@@ -2,9 +2,11 @@ import { Construction } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Badge, Card, CardHeader } from "@/components/ui";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 /** Placeholder for a page whose feature isn't built yet. */
 export function ComingSoon({ title, what }: { title: string; what: string }) {
+  usePageTitle(title);
   return (
     <div className="rounded-xl border border-dashed border-border bg-surface px-6 py-14 text-center">
       <Construction className="mx-auto text-muted" size={28} />

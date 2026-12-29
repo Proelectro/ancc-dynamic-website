@@ -2,10 +2,11 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
 
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/utils";
 
 const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
   {
     variants: {
       variant: {
@@ -14,7 +15,7 @@ const buttonStyles = cva(
         ghost: "text-fg hover:bg-surface-2",
         danger: "border border-danger/40 text-danger hover:bg-danger/10",
       },
-      size: { sm: "h-8 px-3", md: "h-10 px-4", lg: "h-11 px-5 text-base" },
+      size: { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-11 px-5 text-base" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },
@@ -139,6 +140,7 @@ export function Spinner() {
 }
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
+  usePageTitle(title);
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -157,7 +159,7 @@ export function InfoList({ items, className }: { items: [string, ReactNode][]; c
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <dt className="text-xs text-muted">{label}</dt>
-          <dd className="truncate">{value ?? "—"}</dd>
+          <dd className="[overflow-wrap:anywhere]">{value ?? "—"}</dd>
         </div>
       ))}
     </dl>

@@ -9,7 +9,7 @@ import { AdminUsersPage } from "@/pages/admin/AdminUsersPage";
 import { DashboardPage } from "@/pages/member/DashboardPage";
 import { ProfilePage } from "@/pages/member/ProfilePage";
 import { AuthCallbackPage } from "@/pages/public/AuthCallbackPage";
-import { NotFoundPage } from "@/pages/public/ErrorPages";
+import { CrashPage, NotFoundPage } from "@/pages/public/ErrorPages";
 import { HomePage } from "@/pages/public/HomePage";
 import { LoginPage } from "@/pages/public/LoginPage";
 
@@ -19,6 +19,7 @@ export const router = createBrowserRouter(
   [
     {
       element: <PublicLayout />,
+      errorElement: <CrashPage />,
       children: [
         { path: "/", element: <HomePage /> },
         { path: "/login", element: <LoginPage /> },
@@ -33,6 +34,7 @@ export const router = createBrowserRouter(
           <DashboardLayout />
         </RequireAuth>
       ),
+      errorElement: <CrashPage />,
       children: [
         { path: "/dashboard", element: <DashboardPage /> },
         { path: "/profile", element: <ProfilePage /> },
@@ -47,6 +49,7 @@ export const router = createBrowserRouter(
           </RequireRole>
         </RequireAuth>
       ),
+      errorElement: <CrashPage />,
       children: [
         { path: "/admin", element: <AdminUsersPage /> },
         { path: "/admin/users", element: <AdminUsersPage /> },

@@ -1,5 +1,5 @@
 import { LayoutDashboard, LogOut, Shield, User as UserIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -24,6 +24,28 @@ export function Navbar() {
   const logout = useLogout();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // Escape, or a click or focus anywhere else, closes the menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menu.current?.querySelector("button")?.focus();
+    };
+    const onOutside = (e: Event) => {
+      if (!menu.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur">
@@ -39,11 +61,11 @@ export function Navbar() {
         </div>
 
         {me ? (
-          <div className="relative">
+          <div ref={menu} className="relative">
             <button
               onClick={() => setOpen((o) => !o)}
               className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm hover:bg-surface-2"
-              aria-haspopup="menu"
+              aria-label={`Account menu for ${me.name}`}
               aria-expanded={open}
             >
               <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent">
@@ -53,7 +75,6 @@ export function Navbar() {
             </button>
             {open && (
               <div
-                role="menu"
                 className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-lg"
                 onClick={() => setOpen(false)}
               >
@@ -67,7 +88,6 @@ export function Navbar() {
                   <MenuLink to="/admin/users" icon={<Shield size={15} />} label="Admin" />
                 )}
                 <button
-                  role="menuitem"
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg"
                   onClick={async () => {
                     await logout((path) => navigate(path, { replace: true }));
@@ -108,7 +128,7 @@ function TopNav({ className, link }: { className: string; link: (active: boolean
 
 function MenuLink({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
   return (
-    <Link role="menuitem" to={to} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-2">
+    <Link to={to} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-2">
       {icon} {label}
     </Link>
   );

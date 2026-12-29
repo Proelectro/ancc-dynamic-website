@@ -9,6 +9,7 @@ import type { SiteConfig } from "@/api/types";
 import { authApi } from "@/api/endpoints";
 import { RolePicker } from "@/components/users";
 import { Badge, Button, Card, Field, Input, Spinner, buttonStyles } from "@/components/ui";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { queryKeys, useSiteConfig, useMe } from "@/hooks/queries";
 import { roleLabel } from "@/lib/roles";
 import { firstName } from "@/lib/utils";
@@ -19,6 +20,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export function LoginPage() {
+  usePageTitle("Log in");
   const { data: config, isLoading } = useSiteConfig();
   const { data: me } = useMe();
   const [params] = useSearchParams();
