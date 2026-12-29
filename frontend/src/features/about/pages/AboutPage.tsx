@@ -1,4 +1,3 @@
-import { Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -6,6 +5,7 @@ import { errorMessage } from "@/api/client";
 import { Markdown } from "@/components/Markdown";
 import { PageHeader, Select, Spinner } from "@/components/ui";
 
+import { ContactEmail } from "../components/ContactEmail";
 import { MemberCard } from "../components/MemberCard";
 import { SponsorCard } from "../components/SponsorCard";
 import { useAbout } from "../hooks";
@@ -87,14 +87,7 @@ export function AboutPage() {
           {(page.contact_email || page.links.length > 0) && (
             <Section title="Contact">
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                {page.contact_email && (
-                  <a
-                    href={`mailto:${page.contact_email}`}
-                    className="inline-flex items-center gap-1.5 text-accent hover:underline"
-                  >
-                    <Mail size={14} /> {page.contact_email}
-                  </a>
-                )}
+                {page.contact_email && <ContactEmail encoded={page.contact_email} />}
                 {page.links.map((l, i) => (
                   <a key={i} href={l.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
                     {l.label}

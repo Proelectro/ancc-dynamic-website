@@ -30,6 +30,7 @@ export interface Sponsor {
 
 export interface AboutContent {
   body: string | null;
+  /** Base64 on the public page, so scrapers don't find an address; readable in the editor. */
   contact_email: string | null;
   links: { label: string; url: string }[];
   sponsors: Sponsor[];

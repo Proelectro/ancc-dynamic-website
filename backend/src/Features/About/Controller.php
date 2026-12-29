@@ -19,15 +19,19 @@ final class Controller
         $this->about = new About($app->db);
     }
 
-    /** The page, with the team of ?year= (the latest one by default). */
+    /**
+     * The page, with the team of ?year= (the latest one by default). The email is base64, so scrapers that
+     * search responses for addresses don't find it; the page decodes it on a click.
+     */
     public function show(Request $request): Response
     {
         $content = $this->about->content();
         $content['sponsors'] = About::current($content['sponsors']);
+        $content['contact_email'] = $content['contact_email'] === null ? null : base64_encode($content['contact_email']);
         return $this->page($request, $content);
     }
 
-    /** The same, plus sponsors past their "show until" day. */
+    /** The same for the editor: a readable email, and also sponsors past their "show until" day. */
     public function adminShow(Request $request): Response
     {
         $this->app->requireRoles($request, [Roles::SUPER_ADMIN]);
