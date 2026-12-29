@@ -60,9 +60,12 @@ function PasteBox({ onMembers }: { onMembers: (members: Member[]) => void }) {
 export function TeamForm({
   year,
   members,
+  problem,
   onDone,
 }: {
   year: number;
+  /** Why this year can't be saved, if it can't. */
+  problem?: string;
   /** undefined while adding a new year */
   members?: Member[];
   onDone: (year?: number) => void;
@@ -73,7 +76,7 @@ export function TeamForm({
     defaultValues: { members: members ?? [NEW_MEMBER] },
   });
   const rows = useFieldArray({ control, name: "members" });
-  const message = formState.errors.members?.message;
+  const message = problem ?? formState.errors.members?.message;
 
   const onSubmit = handleSubmit((values) =>
     save.mutate(
@@ -107,7 +110,7 @@ export function TeamForm({
     <form onSubmit={onSubmit} noValidate>
       <Card>
         <CardHeader
-          title={`Team ${yearLabel(year)}`}
+          title={members ? `Team ${yearLabel(year)}` : "New team"}
           action={<span className="text-sm text-muted">{rows.fields.length} members</span>}
         />
         <PasteBox onMembers={rows.replace} />
@@ -195,7 +198,7 @@ export function TeamForm({
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" disabled={save.isPending || problem !== undefined}>
           {save.isPending ? "Saving…" : "Save team"}
         </Button>
       </div>

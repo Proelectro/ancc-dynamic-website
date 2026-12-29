@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { errorMessage } from "@/api/client";
-import { Button, buttonStyles, PageHeader, Select, Spinner } from "@/components/ui";
+import { Button, buttonStyles, Input, PageHeader, Select, Spinner } from "@/components/ui";
 
 import { ContentForm } from "../components/ContentForm";
 import { TeamForm } from "../components/TeamForm";
@@ -12,17 +12,28 @@ import { yearLabel } from "../lib";
 
 function TeamSection() {
   const [year, setYear] = useState<number>(); // undefined: the latest
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<number>(); // the year being added
   const { data: page, isLoading, error } = useAdminAbout(year?.toString());
   if (isLoading) return <Spinner />;
   if (!page) return <p className="mt-10 text-sm text-danger">{errorMessage(error)}</p>;
 
-  const newYear = page.years.length ? page.years[0]! + 1 : new Date().getFullYear();
   return (
     <section className="mt-10">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Team</h2>
-        {!adding && (
+        {adding !== undefined ? (
+          <label className="flex items-center gap-2 text-sm">
+            Term starts in
+            <Input
+              type="number"
+              min={2000}
+              max={2099}
+              className="w-24"
+              value={adding || ""}
+              onChange={(e) => setAdding(Number(e.target.value))}
+            />
+          </label>
+        ) : (
           <div className="flex gap-2">
             {page.year !== null && (
               <Select
@@ -38,18 +49,29 @@ function TeamSection() {
                 ))}
               </Select>
             )}
-            <Button type="button" variant="secondary" onClick={() => setAdding(true)}>
-              <Plus size={16} /> Add {yearLabel(newYear)}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setAdding((page.years[0] ?? new Date().getFullYear() - 1) + 1)}
+            >
+              <Plus size={16} /> Add a year
             </Button>
           </div>
         )}
       </div>
-      {adding ? (
+      {adding !== undefined ? (
         <TeamForm
           key="new"
-          year={newYear}
+          year={adding}
+          problem={
+            adding < 2000 || adding > 2099
+              ? "Enter a year like 2026"
+              : page.years.includes(adding)
+                ? `${yearLabel(adding)} already has a team. Cancel and pick it from the list to edit it.`
+                : undefined
+          }
           onDone={(saved) => {
-            setAdding(false);
+            setAdding(undefined);
             if (saved) setYear(saved);
           }}
         />
