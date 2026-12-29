@@ -24,6 +24,7 @@ final class App
     public readonly Users $users;
     public readonly Session $session;
     public readonly Audit $audit;
+    public readonly RateLimiter $limiter;
     private Router $router;
 
     public function __construct(public readonly Config $config, ?Db $db = null)
@@ -31,6 +32,7 @@ final class App
         $this->db = $db ?? Db::connect($config); // connects only when a query runs
         $this->users = new Users($this->db);
         $this->audit = new Audit($this->db);
+        $this->limiter = new RateLimiter($this->db);
         $this->session = new Session($config, $this->db, $this->users);
         $this->router = $this->routes();
     }
@@ -53,7 +55,9 @@ final class App
         try {
             return $this->router->dispatch($request);
         } catch (HttpError $e) {
-            return Response::json(['detail' => $e->detail], $e->status);
+            $response = Response::json(['detail' => $e->detail], $e->status);
+            $response->headers += $e->headers;
+            return $response;
         } catch (Throwable $e) {
             error_log('ANCC API error: ' . $e); // goes to Apache's error.log
             return Response::json(['detail' => 'Internal server error'], 500);

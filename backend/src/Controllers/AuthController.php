@@ -18,6 +18,10 @@ use Throwable;
 
 final class AuthController
 {
+    /** Per IP. High, because a whole lab or hostel can share one. */
+    public const LOGINS_PER_MINUTE = 100;
+    public const REFRESHES_PER_MINUTE = 300;
+
     public function __construct(private App $app, private IitdOAuth $oauth)
     {
     }
@@ -40,6 +44,12 @@ final class AuthController
         $code = $request->query['code'] ?? null;
         if ($code === null || !$this->app->session->oauthStateMatches($request)) {
             return Response::redirect("$frontend/login?error=iitd");
+        }
+        try {
+            // Each callback waits for IITD's server, so a script could tie up all our PHP processes.
+            $this->app->limiter->hit('login', $request->ip, self::LOGINS_PER_MINUTE, 60);
+        } catch (HttpError) {
+            return Response::redirect("$frontend/login?error=busy"); // a page, not JSON: this is a browser navigation
         }
         try {
             $identity = $this->oauth->fetchIdentity($this->oauth->exchangeCode($code));
@@ -84,6 +94,9 @@ final class AuthController
     public function refresh(Request $request): Response
     {
         $raw = $request->cookie(Session::REFRESH_COOKIE);
+        if ($raw !== null) { // visitors who aren't logged in also end up here, without a cookie
+            $this->app->limiter->hit('refresh', $request->ip, self::REFRESHES_PER_MINUTE, 60);
+        }
         $user = $raw === null ? null : $this->app->session->redeem($raw);
         if ($user === null) {
             $response = Response::json(['detail' => 'Session expired, please log in again'], 401);

@@ -12,9 +12,15 @@ use RuntimeException;
  */
 final class HttpError extends RuntimeException
 {
-    /** @param string|list<array{loc: list<string>, msg: string}> $detail */
-    public function __construct(public readonly int $status, public readonly string|array $detail)
-    {
+    /**
+     * @param string|list<array{loc: list<string>, msg: string}> $detail
+     * @param array<string, string> $headers
+     */
+    public function __construct(
+        public readonly int $status,
+        public readonly string|array $detail,
+        public readonly array $headers = [],
+    ) {
         parent::__construct(is_string($detail) ? $detail : 'Validation error');
     }
 
