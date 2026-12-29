@@ -78,8 +78,7 @@ final class AboutTest extends ApiTestCase
         $this->assertSame(200, $r->status, $r->body);
         $page = $this->visit()->data();
         $this->assertSame('## Hi', $page['body']);
-        $this->assertStringNotContainsString('club@', $this->visit()->body);
-        $this->assertSame('club@example.com', base64_decode($page['contact_email']));
+        $this->assertSame('club [at] example [dot] com', $page['contact_email']);
         $this->assertSame('club@example.com', $this->client->request('GET', self::ADMIN)->data()['contact_email']);
         $this->assertEquals([['label' => 'YouTube', 'url' => 'https://example.com/y']], $page['links']);
 

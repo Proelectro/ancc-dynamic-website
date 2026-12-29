@@ -19,15 +19,13 @@ final class Controller
         $this->about = new About($app->db);
     }
 
-    /**
-     * The page, with the team of ?year= (the latest one by default). The email is base64, so scrapers that
-     * search responses for addresses don't find it; the page decodes it on a click.
-     */
+    /** The page, with the team of ?year= (the latest one by default). The email is written so scrapers miss it. */
     public function show(Request $request): Response
     {
         $content = $this->about->content();
         $content['sponsors'] = About::current($content['sponsors']);
-        $content['contact_email'] = $content['contact_email'] === null ? null : base64_encode($content['contact_email']);
+        $content['contact_email'] = $content['contact_email'] === null ? null
+            : strtr($content['contact_email'], ['@' => ' [at] ', '.' => ' [dot] ']);
         return $this->page($request, $content);
     }
 
