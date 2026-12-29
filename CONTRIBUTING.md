@@ -83,6 +83,8 @@ and `$app->requireRoles($request, [Roles::COORDINATOR])` for access checks. Test
 - Errors are JSON: `throw new HttpError(404, 'Short message for the user')`, or
   `throw HttpError::validation(['field' => 'message'])` for a 422 (`{"detail": [{"loc": ["body", "field"], "msg": "..."}]}`).
   Messages are shown to users: keep them short and plain.
+- Limit actions that a script could abuse (invites, claims, uploads):
+  `$app->limiter->hit('icpc.invite', $user['id'], 20, 3600)` allows 20 an hour, then answers 429.
 - Every admin write goes to the audit log: `$app->audit->log(...)`.
 - Times are stored in UTC (`DATETIME(6)`) and sent as ISO 8601; the frontend shows IST (`formatIST`).
 - A user's identifier is their `kerberos_id` (e.g. `cs1230007`). Roles are `member` (implicit), `coordinator`,

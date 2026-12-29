@@ -25,6 +25,7 @@ final class UserController
     public function updateMe(Request $request): Response
     {
         $user = $this->app->requireUser($request);
+        $this->app->limiter->hit('profile.update', $user['id'], 20, 60);
         $this->app->users->update($user['id'], Validate::profile($request->json()));
         return Response::json(Users::out($this->app->users->find($user['id'])));
     }

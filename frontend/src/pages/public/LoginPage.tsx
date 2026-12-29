@@ -15,6 +15,7 @@ import { firstName } from "@/lib/utils";
 
 const ERRORS: Record<string, string> = {
   iitd: "IITD login didn't complete. Please try again.",
+  busy: "Too many logins at once. Please wait a minute and try again.",
   inactive: "This account has been deactivated. Contact the club if you think this is a mistake.",
 };
 
